@@ -1,9 +1,5 @@
-// login.script.js
-
 document.addEventListener('DOMContentLoaded', () => {
-    // PERINGATAN: Ini tidak aman untuk produksi!
-    // Kredensial sebaiknya diverifikasi di server.
-    // Untuk demo, kita tetap gunakan ini.
+    // Demo kredensial (jangan pakai di produksi!)
     const NAMA_PENGGUNA_VALID = 'admin';
     const KATA_SANDI_VALID = '12345';
 
@@ -13,15 +9,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const passwordInput = document.getElementById('password');
     const loginButton = document.getElementById('login-button');
     const togglePassword = document.getElementById('toggle-password');
+    const themeToggle = document.getElementById('themeToggle');
 
-    // Fungsi untuk menampilkan/menyembunyikan password
-    togglePassword.addEventListener('click', function () {
+    // Toggle password
+    togglePassword.addEventListener('click', () => {
         const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
         passwordInput.setAttribute('type', type);
-        this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+        togglePassword.innerHTML = type === 'password' 
+            ? '<i class="fas fa-eye"></i>' 
+            : '<i class="fas fa-eye-slash"></i>';
     });
 
-    // Fungsi untuk menonaktifkan tombol dan menampilkan spinner
+    // Toggle dark mode
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark-mode');
+        themeToggle.textContent = document.body.classList.contains('dark-mode') ? "☀️" : "🌙";
+    });
+
+    // Fungsi untuk loading tombol
     function setButtonLoading(isLoading) {
         if (isLoading) {
             loginButton.disabled = true;
@@ -34,37 +39,31 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Submit form
     loginForm.addEventListener('submit', async (event) => {
-        event.preventDefault(); // Mencegah form refresh halaman
+        event.preventDefault();
 
         const username = usernameInput.value.trim();
         const password = passwordInput.value;
 
-        // Validasi dasar frontend
         if (!username || !password) {
             errorMessage.textContent = 'Harap isi semua field.';
+            loginForm.classList.add('shake');
+            setTimeout(() => loginForm.classList.remove('shake'), 500);
             return;
         }
 
         setButtonLoading(true);
-        errorMessage.textContent = ''; // Bersihkan pesan error sebelumnya
+        errorMessage.textContent = '';
 
         try {
-            // Simulasi penundaan jaringan kecil untuk UX yang lebih baik
-            await new Promise(resolve => setTimeout(resolve, 600));
+            await new Promise(resolve => setTimeout(resolve, 700));
 
-            // Verifikasi kredensial (di frontend untuk demo)
             if (username === NAMA_PENGGUNA_VALID && password === KATA_SANDI_VALID) {
-                // Jika login berhasil
-                errorMessage.textContent = '';
-                // Simpan status login di sessionStorage
                 sessionStorage.setItem('statusLogin', 'true');
-                // Arahkan ke halaman utama aplikasi
                 window.location.href = 'index.html';
             } else {
-                // Jika login gagal
                 errorMessage.textContent = 'Nama pengguna atau kata sandi salah!';
-                // Guncang form untuk indikasi error
                 loginForm.classList.add('shake');
                 setTimeout(() => loginForm.classList.remove('shake'), 500);
             }
