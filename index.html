@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>EnergiX</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="fix-style.css" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
@@ -26,6 +26,7 @@
                     <li><a href="#" data-page="SOP & WORK INSTRUCTIONS"><i class="fas fa-book"></i> SOP & WORK INSTRUCTIONS</a></li>
                     <li><a href="#" data-page="RENEWABLE ENERGY"><i class="fas fa-solar-panel"></i> RENEWABLE ENERGY</a></li>
                     <li><a href="#" data-page="CSR"><i class="fas fa-hand-holding-heart"></i> CSR</a></li>
+                    <li><a href="#" data-page="REPORT MANAGEMENT"><i class="fas fa-hand-holding-heart"></i> REPORT MANAGEMENT</a></li>
                 </ul>
                 <button id="logout-btn" class="btn-delete" style="width: 85%; margin: 25px auto 0; display: block;">
                     <i class="fas fa-sign-out-alt"></i> Logout
@@ -555,7 +556,62 @@
             </div>
         </div>
     </div>
+    if (reportType === 'monthly') {
+    contentHTML = `
+        <div class="monthly-report-container">
+            <div class="action-bar-top">
+                <button id="upload-report-btn" class="btn-primary">
+                    <i class="fas fa-upload"></i> Upload Report
+                </button>
+            </div>
+            <div id="monthly-report-form" class="report-form-section" style="display: none;">
+                <h3>Formulir Upload Laporan Bulanan</h3>
+                <form id="report-upload-form">
+                    <div class="form-group">
+                        <label for="report-bidang">Bidang</label>
+                        <select id="report-bidang" required>
+                            <option value="">Pilih Bidang</option>
+                            <option value="RENDAL OP&HAR">RENDAL OP&HAR</option>
+                            <option value="WHEREHOUSE & INVENTORI">WHEREHOUSE & INVENTORI</option>
+                            <option value="PEMELIHARAAN">PEMELIHARAAN</option>
+                            <option value="KIMIA LINGKUNGAN">KIMIA LINGKUNGAN</option>
+                            <option value="K3">K3</option>
+                            <option value="SDM">SDM</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-periode-bulan">Periode</label>
+                        <div style="display: flex; gap: 10px;">
+                            <select id="report-periode-bulan" required>
+                                <option value="">Pilih Bulan</option>
+                                </select>
+                            <select id="report-periode-tahun" required>
+                                <option value="">Pilih Tahun</option>
+                                </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-judul">Judul Laporan</label>
+                        <input type="text" id="report-judul" placeholder="Contoh: Laporan Kinerja Operasi Januari 2025" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-file">Upload File Laporan (PDF, Excel, Word)</label>
+                        <input type="file" id="report-file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="report-lembar-pengesahan">Upload Lembar Pengesahan</label>
+                        <input type="file" id="report-lembar-pengesahan" accept=".pdf,.jpg,.jpeg,.png">
+                    </div>
+                    <button type="submit" class="btn-success"><i class="fas fa-save"></i> Simpan Laporan</button>
+                    <button type="button" id="cancel-upload-btn" class="btn-delete">Batal</button>
+                </form>
+            </div>
+            <div id="monthly-report-list" class="report-list-section">
+                <h3>Daftar Laporan Bulanan</h3>
+                <p style="text-align:center; color:#64748b;">Belum ada laporan yang diunggah.</p>
+                </div>
+        </div>
 </body>
 </html>
 <script>
-
