@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EnergiX</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <div class="logo">
+                <img src="images/performalogo.png" onerror="this.src='https://placehold.co/180x60/0d2847/ffffff?text=PERFORMA';" alt="Logo PERFORMA" class="logo-img" />
+                <h1>"EnergiX"</h1>
+                <p>“Smart Solution for Smart Power/“Solusi Cerdas untuk Energi yang Lebih Cerdas.”</p>
+            </div>
+            <nav class="menu">
+                <ul>
+                    <li><a href="#" class="active" data-page="DASHBOARD"><i class="fas fa-home"></i> DASHBOARD</a></li>
+                    <li><a href="#" data-page="POWER PLANT PERFORMANCE"><i class="fas fa-industry"></i> POWER PLANT PERFORMANCE</a></li>
+                    <li><a href="#" data-page="HUMAN RESOURCE PERFORMANCE"><i class="fas fa-users"></i> HUMAN RESOURCE PERFORMANCE</a></li>
+                    <li><a href="#" data-page="EQUIPMENT MANAGEMENT"><i class="fas fa-cogs"></i> EQUIPMENT MANAGEMENT</a></li>
+                    <li><a href="#" data-page="WAREHOUSE & INVENTORY"><i class="fas fa-warehouse"></i> WAREHOUSE & INVENTORY</a></li>
+                    <li><a href="#" data-page="TOOLS MANAGEMENT"><i class="fas fa-toolbox"></i> TOOLS MANAGEMENT</a></li>
+                    <li><a href="#" data-page="SOP & WORK INSTRUCTIONS"><i class="fas fa-file-alt"></i> SOP & WORK INSTRUCTIONS</a></li>
+                    <li><a href="#" data-page="RENEWABLE ENERGY"><i class="fas fa-solar-panel"></i> RENEWABLE ENERGY</a></li>
+                    <li><a href="#" data-page="CSR"><i class="fas fa-hand-holding-heart"></i> CSR</a></li>
+                    <li><a href="#" data-page="REPORT MANAGEMENT"><i class="fas fa-chart-line"></i> REPORT MANAGEMENT</a></li>
+                </ul>
+                <button id="logout-btn" class="btn-delete" style="width: 85%; margin: 25px auto 0; display: block;">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+                
+                <a href="#" id="edit-profile-btn" class="profile-link">
+                    <div class="profile-container">
+                        <img id="profile-picture" src="https://placehold.co/40x40/cccccc/333?text=A" alt="Foto Profil">
+                        <span id="profile-name">Nama Akun</span>
+                    </div>
+                </a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <div class="content-header">
+                <div class="header-left">
+                    <div class="nav-buttons">
+                        <button id="nav-back-btn" class="btn-nav" title="Kembali"><i class="fas fa-arrow-left"></i></button>
+                        <button id="nav-forward-btn" class="btn-nav" title="Maju"><i class="fas fa-arrow-right"></i></button>
+                    </div>
+                    <h2 id="page-title">Dashboard</h2>
+                </div>
+                <div class="header-actions">
+                    <button id="message-btn" class="btn-primary-outline" title="Pesan Masuk">
+                        <i class="fas fa-envelope"></i>
+                    </button>
+                 <button id="search-btn" class="btn-primary-outline" title="Cari di Aplikasi">
+                        <i class="fas fa-search"></i>
+                    </button>   
+                    <button id="refresh-btn" class="btn-secondary" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-body" id="content-body">
+                </div>
+                <div id="hr-content" style="display: none;">
+                    <h2>Daftar Pengguna (Human Resource)</h2>
+                    <div id="user-list">
+                            </div>
+                </div>
+            <div id="warehouse-content" style="display: none;">
+                <div class="action-bar-top">
+                    <button id="warehouse-back-btn" class="btn-secondary" style="display: none;"><i class="fas fa-arrow-left"></i> Kembali</button>
+                </div>
+                <div id="warehouse-main-menu">
+                    <div class="options-grid">
+                        <button class="option-btn" data-action="master-data"><i class="fas fa-database"></i> Master Data</button>
+                        <button class="option-btn" data-action="barang-masuk"><i class="fas fa-box-open"></i> Barang Masuk (Inbound)</button>
+                        <button class="option-btn" data-action="barang-keluar"><i class="fas fa-dolly"></i> Barang Keluar (Outbound)</button>
+                        <button class="option-btn" data-action="dashboard-monitoring"><i class="fas fa-chart-bar"></i> Dashboard & Monitoring</button>
+                        <button class="option-btn" data-action="mutasi-stok"><i class="fas fa-exchange-alt"></i> Transfer & Mutasi Stok</button>
+                        <button class="option-btn" data-action="laporan-ekspor"><i class="fas fa-file-export"></i> Laporan & Ekspor</button>
+                    </div>
+                </div>
+                <div id="warehouse-dynamic-content" class="content-display-box" style="display: none;">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="itemFormModal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-button">&times;</span>
+            <h3 id="item-form-title">Tambah Barang Baru</h3>
+            <form id="item-form">
+                <input type="hidden" id="item-index">
+                <div class="form-group">
+                    <label for="item-code">Kode Barang</label>
+                    <div class="input-with-button">
+                        <input type="text" id="item-code" required autocomplete="off">
+                        <button type="button" id="generate-code-btn" class="btn-secondary" title="Generate Kode Otomatis"><i class="fas fa-magic"></i></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="item-name">Nama Barang</label>
+                    <input type="text" id="item-name" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="item-category">Kategori</label>
+                    <select id="item-category" required>
+                        <option value="">Pilih Kategori</option>
+                        <option value="Bahan Baku">Bahan Baku</option>
+                        <option value="Sparepart">Sparepart</option>
+                        <option value="Alat">Alat</option>
+                        <option value="Consumable">Consumable</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="item-unit">Satuan</label>
+                    <input type="text" id="item-unit" placeholder="pcs, liter, box, dll." required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="item-stock">Stok Awal</label>
+                    <input type="number" id="item-stock" required>
+                </div>
+                <div class="form-group">
+                    <label for="item-reorder">Reorder Point (Min. Stok)</label>
+                    <input type="number" id="item-reorder" required>
+                </div>
+                <div class="form-group">
+                    <label for="item-supplier">Supplier / Vendor Utama</label>
+                    <input type="text" id="item-supplier" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="item-location">Lokasi Gudang</label>
+                    <input type="text" id="item-location" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="item-expiry">Tanggal Kadaluarsa</label>
+                    <input type="date" id="item-expiry">
+                </div>
+                <button type="submit" id="save-item-button">Simpan Barang</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="employeeFormModal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-button">&times;</span>
+            <h3 id="form-title">Tambah Karyawan</h3>
+            <form id="employee-form">
+                <input type="hidden" id="employee-index">
+                <div class="form-group">
+                    <label for="form-nid">NID</label>
+                    <input type="text" id="form-nid" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-name">Nama</label>
+                    <input type="text" id="form-name" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-position">Jobtitle</label>
+                    <input type="text" id="form-position" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-company">Company</label>
+                    <select id="form-company" required>
+                        <option value="">Pilih Company</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="form-regu">Regu / Kelompok Kerja</label>
+                    <select id="form-regu" required>
+                        <option value="Daytime">Daytime</option>
+                        <option value="A">Regu A</option>
+                        <option value="B">Regu B</option>
+                        <option value="C">Regu C</option>
+                        <option value="D">Regu D</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="form-photo">Foto</label>
+                    <input type="file" id="form-photo" accept="image/*">
+                    <img id="form-photo-preview" src="https://placehold.co/100x120/cccccc/333?text=Preview" alt="Preview Foto">
+                </div>
+                <button type="submit" id="save-button">Simpan</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="monitoringModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3>DASHBOARD ONLINE INFORMASI KARYAWAN LINGKUP PT PLN NUSANTARA POWER SERVICES UNIT PLTU AMPANA</h3>
+                <button id="toggle-fullscreen-btn" class="header-btn" title="Perbesar Tampilan">
+                    <i class="fas fa-expand"></i>
+                </button>
+                <div id="real-time-clock"></div>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="monitoring-body">
+                <div class="monitoring-details">
+                    <div class="details-company-logo">
+                        <img id="details-company-logo-img" src="https://placehold.co/100x100/ffffff/333?text=Logo" alt="Logo Perusahaan">
+                    </div>
+                    <div class="details-header">
+                        <span>NAME ID</span>
+                        <p id="details-name">-</p>
+                    </div>
+                    <div class="details-photo-frame">
+                        <img id="details-photo" src="https://placehold.co/300x400/cccccc/333?text=SCAN" alt="Foto Karyawan">
+                    </div>
+                </div>
+                <div class="monitoring-info-stats">
+                    <div class="info-grid">
+                        <div class="info-item"><span>NID</span><p id="details-nid">-</p></div>
+                        <div class="info-item"><span>JOBTITLE</span><p id="details-position">-</p></div>
+                        <div class="info-item"><span>STATUS</span><p id="details-status">-</p></div>
+                        <div class="info-item"><span>UNIT</span><p id="details-unit">PLTU AMPANA</p></div>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-box"><span>MANPOWER PT PLN NPS</span><p id="stat-pln-nps">0</p></div>
+                        <div class="stat-box"><span>MANPOWER PT MKP</span><p id="stat-mkp">0</p></div>
+                        <div class="stat-box"><span>MANPOWER MKP IC</span><p id="stat-mkp-ic">0</p></div>
+                        <div class="stat-box"><span>MANPOWER SECURITY</span><p id="stat-security">0</p></div>
+                        <div class="stat-box"><span>VISITOR / P3</span><p id="stat-visitor">0</p></div>
+                    </div>
+                </div>
+                <div class="monitoring-log-container">
+                    <div class="scan-input-area">
+                        <input type="text" id="nid-scanner-input" placeholder="Scan Barcode atau Masukkan NID..." autocomplete="off">
+                        <button id="scan-button" class="btn-primary">PROSES</button>
+                    </div>
+                    <div class="log-table-wrapper">
+                        <table class="monitoring-table">
+                            <thead>
+                                <tr>
+                                    <th>Real Time</th>
+                                    <th>Nama</th>
+                                    <th>NID</th>
+                                    <th>Jobtitle</th>
+                                    <th>Company</th>
+                                    <th>Status</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monitoring-log-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="monitoring-footer">
+                <div class="k3-header">DATA STATISTIK K3</div>
+                <div class="k3-stats">
+                    <div class="k3-box yellow"><button class="k3-edit-btn" data-target="k3-jam-hilang" title="Edit Nilai"><i class="fas fa-edit"></i></button><span>JAM KERJA HILANG</span><p id="k3-jam-hilang">0</p></div>
+                    <div class="k3-box red"><button class="k3-edit-btn" data-target="k3-kecelakaan" title="Edit Nilai"><i class="fas fa-edit"></i></button><span>KECELAKAAN BERAT & RINGAN</span><p id="k3-kecelakaan">NIHIL</p></div>
+                    <div class="k3-box blue"><button class="k3-edit-btn" data-target="k3-jam-lalu" title="Edit Nilai"><i class="fas fa-edit"></i></button><span>JAM KERJA BULAN LALU</span><p id="k3-jam-lalu">43427</p></div>
+                    <div class="k3-box orange"><button class="k3-edit-btn" data-target="k3-jam-total" title="Edit Nilai"><i class="fas fa-edit"></i></button><span>TOTAL JAM KERJA</span><p id="k3-jam-total">1694837</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="recapModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3>Rekapitulasi Aktivitas Karyawan</h3>
+                <div class="header-actions">
+                    <button id="download-recap-btn" class="btn-primary"><i class="fas fa-download"></i> Download Excel</button>
+                    <button id="clear-recap-btn" class="btn-delete"><i class="fas fa-trash"></i> Hapus Data</button>
+                </div>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="log-table-wrapper" id="recap-table-container">
+                <table class="monitoring-table">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Nama</th>
+                            <th>NID</th>
+                            <th>Jobtitle</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recap-log-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="shiftScheduleModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3 id="schedule-title">Pengaturan Jadwal Shift</h3>
+                <div class="schedule-controls">
+                    <select id="month-select"></select>
+                    <select id="year-select"></select>
+                    <button id="open-shift-times-btn" class="btn-secondary"><i class="fas fa-clock"></i> Atur Jam Kerja</button>
+                </div>
+                <div class="header-actions">
+                    <button id="save-schedule-btn" class="btn-success"><i class="fas fa-save"></i> Simpan Jadwal</button>
+                </div>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="schedule-table-container">
+                <table id="schedule-table" class="schedule-table"></table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="shiftTimesModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 600px;">
+            <span class="close-button">&times;</span>
+            <h3>Atur Jam Kerja Shift</h3>
+            <form id="shift-times-form">
+                <div class="shift-time-grid">
+                    <div class="grid-header">Shift</div>
+                    <div class="grid-header">Jam Masuk</div>
+                    <div class="grid-header">Jam Pulang</div>
+                    <div>Shift Pagi</div>
+                    <div class="time-input">
+                        <input type="number" id="pagi-start-hour" min="0" max="23" required> : <input type="number" id="pagi-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="pagi-end-hour" min="0" max="23" required> : <input type="number" id="pagi-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Shift Sore</div>
+                    <div class="time-input">
+                        <input type="number" id="sore-start-hour" min="0" max="23" required> : <input type="number" id="sore-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="sore-end-hour" min="0" max="23" required> : <input type="number" id="sore-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Shift Malam</div>
+                    <div class="time-input">
+                        <input type="number" id="malam-start-hour" min="0" max="23" required> : <input type="number" id="malam-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="malam-end-hour" min="0" max="23" required> : <input type="number" id="malam-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Daytime</div>
+                    <div class="time-input">
+                        <input type="number" id="daytime-start-hour" min="0" max="23" required> : <input type="number" id="daytime-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="daytime-end-hour" min="0" max="23" required> : <input type="number" id="daytime-end-minute" min="0" max="59" required>
+                    </div>
+                </div>
+                <button type="submit" id="save-shift-times-btn">Simpan Jam Kerja</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 700px; color: #333;">
+            <span class="close-button">&times;</span>
+            <h3>Edit Profil</h3>
+            <form id="edit-profile-form">
+                <div class="profile-picture-section">
+                    <img id="profile-pic-preview" src="https://placehold.co/100x100/cccccc/333?text=A" alt="Preview Foto">
+                    <div class="picture-buttons">
+                        <input type="file" id="new-profile-pic-input" accept="image/*" style="display: none;">
+                        <button type="button" id="upload-pic-btn" class="btn-secondary">Upload new picture</button>
+                        <button type="button" id="delete-pic-btn" class="btn-delete-outline">Delete</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="form-edit-name">Name</label>
+                    <input type="text" id="form-edit-name" required autocomplete="off">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" id="save-profile-btn">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-notification" class="toast"></div>
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 800px; color: #333;">
+            <span class="close-button close-button-modal">&times;</span>
+            <h3 id="item-detail-title">Detail Barang</h3>
+            <div id="item-detail-content">
+            </div>
+        </div>
+    </div>
+
+    <div id="tambahDokumenModal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-button">&times;</span>
+            <h3 id="form-title">Tambah Dokumen Referensi</h3>
+            <form id="dokumen-form">
+                <div class="form-group">
+                    <label for="form-dokumen-deskripsi">Deskripsi Dokumen</label>
+                    <input type="text" id="form-dokumen-deskripsi" placeholder="Contoh: SOP Start-Stop Unit" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-dokumen-file">Pilih File (PDF, Word, Excel)</label>
+                    <input type="file" id="form-dokumen-file" required>
+                    <p style="font-size: 12px; opacity: 0.7; margin-top: 5px;">Penting: Pastikan file ini sudah ada di dalam folder "dokumen" proyek Anda.</p>
+                </div>
+                <button type="submit" id="save-dokumen-button">Simpan Dokumen</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="rincianPerhitunganModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3 id="rincian-modal-title">Rincian Perhitungan</h3>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="rincian-body">
+                <div class="rincian-section">
+                    <h4>1. Kebutuhan Energi Panas per Jam</h4>
+                    <div class="calc-step">
+                        <p>Energi Listrik per Jam (Output)</p>
+                        <span class="calc-formula"><span id="detail-beban-1">0</span> MW &times; 860.000 kkal/MWe = <span class="calc-result" id="detail-energi-listrik">0</span> kkal</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Energi Panas per Jam (Input)</p>
+                        <span class="calc-formula"><span id="detail-energi-listrik-2">0</span> kkal / <span id="detail-efisiensi">0</span>% Efisiensi = <span class="calc-result" id="detail-energi-panas">0</span> kkal</span>
+                    </div>
+                </div>
+
+                <div class="rincian-grid">
+                    <div class="rincian-section">
+                        <h4>2. Skenario Baseline (100% Batu Bara)</h4>
+                        <div class="calc-step">
+                            <p>Kebutuhan Batu Bara / Jam</p>
+                            <span class="calc-formula"><span id="detail-energi-panas-2">0</span> / <span id="detail-kalor-bb-1">0</span> = <span class="calc-result" id="detail-baseline-massa">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Biaya / Jam</p>
+                            <span class="calc-formula">(<span id="detail-baseline-massa-2">0</span>/1000) * <span id="detail-harga-bb">0</span> = <span class="calc-result" id="detail-baseline-biaya">Rp 0</span></span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi CO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-baseline-massa-3">0</span> * <span id="detail-karbon-bb-1">0</span>% * (44/12) = <span class="calc-result" id="detail-baseline-emisi">0</span> kg CO2/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi SO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-baseline-massa-4">0</span> * <span id="detail-sulfur-bb-1">0</span>% * 2 = <span class="calc-result" id="detail-baseline-emisi-so2">0</span> kg SO2/jam</span>
+                        </div>
+                    </div>
+                    <div class="rincian-section">
+                        <h4>3. Skenario Co-firing (<span id="detail-persen-cofiring-1">0</span>% Biomassa)</h4>
+                        <div class="calc-step">
+                            <p>Energi dari Biomassa</p>
+                            <span class="calc-formula"><span id="detail-persen-cofiring-2">0</span>% &times; <span id="detail-energi-panas-3">0</span> = <span class="calc-result" id="detail-co-energi-bio">0</span> kkal</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Energi dari Batu Bara</p>
+                            <span class="calc-formula"><span id="detail-persen-bb">0</span>% &times; <span id="detail-energi-panas-4">0</span> = <span class="calc-result" id="detail-co-energi-bb">0</span> kkal</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Massa Biomassa / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-energi-bio-2">0</span> / <span id="detail-kalor-bio">0</span> = <span class="calc-result" id="detail-co-massa-bio">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Massa Batu Bara / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-energi-bb-2">0</span> / <span id="detail-kalor-bb-2">0</span> = <span class="calc-result" id="detail-co-massa-bb">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Biaya / Jam (Total)</p>
+                            <span class="calc-result" id="detail-co-biaya-total">Rp 0</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi CO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-massa-bb-2">0</span> * <span id="detail-karbon-bb-2">0</span>% * (44/12) = <span class="calc-result" id="detail-co-emisi">0</span> kg CO2/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi SO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-massa-bb-3">0</span> * <span id="detail-sulfur-bb-2">0</span>%*2 + <span id="detail-co-massa-bio-3">0</span> * <span id="detail-sulfur-bio">0</span>%*2 = <span class="calc-result" id="detail-co-emisi-so2">0</span> kg SO2/jam</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rincian-section final-results">
+                    <h4>4. Hasil Akhir (Ekstrapolasi Tahunan untuk Blok Ini)</h4>
+                    <div class="calc-step">
+                        <p>Kebutuhan Biomassa Tahunan</p>
+                        <span class="calc-result" id="detail-final-kebutuhan-bio">0 ton/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Pengurangan CO2 Tahunan</p>
+                        <span class="calc-result" id="detail-final-pengurangan-co2">0 ton CO2/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Pengurangan SO2 Tahunan</p>
+                        <span class="calc-result" id="detail-final-pengurangan-so2">0 ton SO2/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>% Pemanfaatan Biomassa</p>
+                        <span class="calc-result"><span id="detail-final-persen-energi">0</span>% Energi / <span id="detail-final-persen-massa">0</span>% Massa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="recapModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3>Rekapitulasi Aktivitas Karyawan</h3>
+                <div class="header-actions">
+                    <button id="download-recap-btn" class="btn-primary"><i class="fas fa-download"></i> Download Excel</button>
+                    <button id="clear-recap-btn" class="btn-delete"><i class="fas fa-trash"></i> Hapus Data</button>
+                </div>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="log-table-wrapper" id="recap-table-container">
+                <table class="monitoring-table">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Nama</th>
+                            <th>NID</th>
+                            <th>Jobtitle</th>
+                            <th>Company</th>
+                            <th>Status</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recap-log-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="shiftScheduleModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3 id="schedule-title">Pengaturan Jadwal Shift</h3>
+                <div class="schedule-controls">
+                    <select id="month-select"></select>
+                    <select id="year-select"></select>
+                    <button id="open-shift-times-btn" class="btn-secondary"><i class="fas fa-clock"></i> Atur Jam Kerja</button>
+                </div>
+                <div class="header-actions">
+                    <button id="save-schedule-btn" class="btn-success"><i class="fas fa-save"></i> Simpan Jadwal</button>
+                </div>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="schedule-table-container">
+                <table id="schedule-table" class="schedule-table"></table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="shiftTimesModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 600px;">
+            <span class="close-button">&times;</span>
+            <h3>Atur Jam Kerja Shift</h3>
+            <form id="shift-times-form">
+                <div class="shift-time-grid">
+                    <div class="grid-header">Shift</div>
+                    <div class="grid-header">Jam Masuk</div>
+                    <div class="grid-header">Jam Pulang</div>
+                    <div>Shift Pagi</div>
+                    <div class="time-input">
+                        <input type="number" id="pagi-start-hour" min="0" max="23" required> : <input type="number" id="pagi-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="pagi-end-hour" min="0" max="23" required> : <input type="number" id="pagi-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Shift Sore</div>
+                    <div class="time-input">
+                        <input type="number" id="sore-start-hour" min="0" max="23" required> : <input type="number" id="sore-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="sore-end-hour" min="0" max="23" required> : <input type="number" id="sore-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Shift Malam</div>
+                    <div class="time-input">
+                        <input type="number" id="malam-start-hour" min="0" max="23" required> : <input type="number" id="malam-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="malam-end-hour" min="0" max="23" required> : <input type="number" id="malam-end-minute" min="0" max="59" required>
+                    </div>
+                    <div>Daytime</div>
+                    <div class="time-input">
+                        <input type="number" id="daytime-start-hour" min="0" max="23" required> : <input type="number" id="daytime-start-minute" min="0" max="59" required>
+                    </div>
+                    <div class="time-input">
+                        <input type="number" id="daytime-end-hour" min="0" max="23" required> : <input type="number" id="daytime-end-minute" min="0" max="59" required>
+                    </div>
+                </div>
+                <button type="submit" id="save-shift-times-btn">Simpan Jam Kerja</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editProfileModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 700px; color: #333;">
+            <span class="close-button">&times;</span>
+            <h3>Edit Profil</h3>
+            <form id="edit-profile-form">
+                <div class="profile-picture-section">
+                    <img id="profile-pic-preview" src="https://placehold.co/100x100/cccccc/333?text=A" alt="Preview Foto">
+                    <div class="picture-buttons">
+                        <input type="file" id="new-profile-pic-input" accept="image/*" style="display: none;">
+                        <button type="button" id="upload-pic-btn" class="btn-secondary">Upload new picture</button>
+                        <button type="button" id="delete-pic-btn" class="btn-delete-outline">Delete</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="form-edit-name">Name</label>
+                    <input type="text" id="form-edit-name" required autocomplete="off">
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" id="save-profile-btn">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-notification" class="toast"></div>
+    <div id="itemDetailModal" class="modal">
+        <div class="modal-content form-modal" style="max-width: 800px; color: #333;">
+            <span class="close-button close-button-modal">&times;</span>
+            <h3 id="item-detail-title">Detail Barang</h3>
+            <div id="item-detail-content">
+            </div>
+        </div>
+    </div>
+
+    <div id="tambahDokumenModal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-button">&times;</span>
+            <h3 id="form-title">Tambah Dokumen Referensi</h3>
+            <form id="dokumen-form">
+                <div class="form-group">
+                    <label for="form-dokumen-deskripsi">Deskripsi Dokumen</label>
+                    <input type="text" id="form-dokumen-deskripsi" placeholder="Contoh: SOP Start-Stop Unit" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-dokumen-file">Pilih File (PDF, Word, Excel)</label>
+                    <input type="file" id="form-dokumen-file" required>
+                    <p style="font-size: 12px; opacity: 0.7; margin-top: 5px;">Penting: Pastikan file ini sudah ada di dalam folder "dokumen" proyek Anda.</p>
+                </div>
+                <button type="submit" id="save-dokumen-button">Simpan Dokumen</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="rincianPerhitunganModal" class="modal modal-xl">
+        <div class="modal-content">
+            <div class="monitoring-header">
+                <h3 id="rincian-modal-title">Rincian Perhitungan</h3>
+                <span class="close-button">&times;</span>
+            </div>
+            <div class="rincian-body">
+                <div class="rincian-section">
+                    <h4>1. Kebutuhan Energi Panas per Jam</h4>
+                    <div class="calc-step">
+                        <p>Energi Listrik per Jam (Output)</p>
+                        <span class="calc-formula"><span id="detail-beban-1">0</span> MW &times; 860.000 kkal/MWe = <span class="calc-result" id="detail-energi-listrik">0</span> kkal</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Energi Panas per Jam (Input)</p>
+                        <span class="calc-formula"><span id="detail-energi-listrik-2">0</span> kkal / <span id="detail-efisiensi">0</span>% Efisiensi = <span class="calc-result" id="detail-energi-panas">0</span> kkal</span>
+                    </div>
+                </div>
+
+                <div class="rincian-grid">
+                    <div class="rincian-section">
+                        <h4>2. Skenario Baseline (100% Batu Bara)</h4>
+                        <div class="calc-step">
+                            <p>Kebutuhan Batu Bara / Jam</p>
+                            <span class="calc-formula"><span id="detail-energi-panas-2">0</span> / <span id="detail-kalor-bb-1">0</span> = <span class="calc-result" id="detail-baseline-massa">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Biaya / Jam</p>
+                            <span class="calc-formula">(<span id="detail-baseline-massa-2">0</span>/1000) * <span id="detail-harga-bb">0</span> = <span class="calc-result" id="detail-baseline-biaya">Rp 0</span></span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi CO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-baseline-massa-3">0</span> * <span id="detail-karbon-bb-1">0</span>% * (44/12) = <span class="calc-result" id="detail-baseline-emisi">0</span> kg CO2/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi SO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-baseline-massa-4">0</span> * <span id="detail-sulfur-bb-1">0</span>% * 2 = <span class="calc-result" id="detail-baseline-emisi-so2">0</span> kg SO2/jam</span>
+                        </div>
+                    </div>
+                    <div class="rincian-section">
+                        <h4>3. Skenario Co-firing (<span id="detail-persen-cofiring-1">0</span>% Biomassa)</h4>
+                        <div class="calc-step">
+                            <p>Energi dari Biomassa</p>
+                            <span class="calc-formula"><span id="detail-persen-cofiring-2">0</span>% &times; <span id="detail-energi-panas-3">0</span> = <span class="calc-result" id="detail-co-energi-bio">0</span> kkal</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Energi dari Batu Bara</p>
+                            <span class="calc-formula"><span id="detail-persen-bb">0</span>% &times; <span id="detail-energi-panas-4">0</span> = <span class="calc-result" id="detail-co-energi-bb">0</span> kkal</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Massa Biomassa / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-energi-bio-2">0</span> / <span id="detail-kalor-bio">0</span> = <span class="calc-result" id="detail-co-massa-bio">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Massa Batu Bara / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-energi-bb-2">0</span> / <span id="detail-kalor-bb-2">0</span> = <span class="calc-result" id="detail-co-massa-bb">0</span> kg/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Biaya / Jam (Total)</p>
+                            <span class="calc-result" id="detail-co-biaya-total">Rp 0</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi CO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-massa-bb-2">0</span> * <span id="detail-karbon-bb-2">0</span>% * (44/12) = <span class="calc-result" id="detail-co-emisi">0</span> kg CO2/jam</span>
+                        </div>
+                        <div class="calc-step">
+                            <p>Emisi SO2 / Jam</p>
+                            <span class="calc-formula"><span id="detail-co-massa-bb-3">0</span> * <span id="detail-sulfur-bb-2">0</span>%*2 + <span id="detail-co-massa-bio-3">0</span> * <span id="detail-sulfur-bio">0</span>%*2 = <span class="calc-result" id="detail-co-emisi-so2">0</span> kg SO2/jam</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rincian-section final-results">
+                    <h4>4. Hasil Akhir (Ekstrapolasi Tahunan untuk Blok Ini)</h4>
+                    <div class="calc-step">
+                        <p>Kebutuhan Biomassa Tahunan</p>
+                        <span class="calc-result" id="detail-final-kebutuhan-bio">0 ton/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Pengurangan CO2 Tahunan</p>
+                        <span class="calc-result" id="detail-final-pengurangan-co2">0 ton CO2/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>Pengurangan SO2 Tahunan</p>
+                        <span class="calc-result" id="detail-final-pengurangan-so2">0 ton SO2/tahun</span>
+                    </div>
+                    <div class="calc-step">
+                        <p>% Pemanfaatan Biomassa</p>
+                        <span class="calc-result"><span id="detail-final-persen-energi">0</span>% Energi / <span id="detail-final-persen-massa">0</span>% Massa</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tambahDokumenModal" class="modal">
+        <div class="modal-content form-modal">
+            <span class="close-button">&times;</span>
+            <h3 id="form-title">Tambah Dokumen Referensi</h3>
+            <form id="dokumen-form">
+                <div class="form-group">
+                    <label for="form-dokumen-deskripsi">Deskripsi Dokumen</label>
+                    <input type="text" id="form-dokumen-deskripsi" placeholder="Contoh: SOP Start-Stop Unit" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="form-dokumen-file">Pilih File (PDF, Word, Excel)</label>
+                    <input type="file" id="form-dokumen-file" required>
+                    <p style="font-size: 12px; opacity: 0.7; margin-top: 5px;">Penting: Pastikan file ini sudah ada di dalam folder "dokumen" proyek Anda.</p>
+                </div>
+                <button type="submit" id="save-dokumen-button">Simpan Dokumen</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="monthly-report-form-container" style="display: none;">
+        <div id="monthly-report-form" class="report-form-section">
+            <h3>Formulir Upload Laporan umum</h3>
+            <form id="report-upload-form">
+                <div class="form-group">
+                    <label for="report-bidang">Bidang</label>
+                    <select id="report-bidang" required>
+                        <option value="">Pilih Bidang</option>
+                        <option value="RENDAL OP&HAR">RENDAL OP&HAR</option>
+                        <option value="WAREHOUSE & INVENTORY">WAREHOUSE & INVENTORY</option>
+                        <option value="PEMELIHARAAN">PEMELIHARAAN</option>
+                        <option value="KIMIA LINGKUNGAN">KIMIA LINGKUNGAN</option>
+                        <option value="K3">K3</option>
+                        <option value="SDM">SDM</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-periode-bulan">Periode</label>
+                    <div class="periode-field-group">
+                        <select id="report-periode-bulan" required>
+                            <option value="">Pilih Bulan</option>
+                        </select>
+                        <select id="report-periode-tahun" required>
+                            <option value="">Pilih Tahun</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-judul">Judul Laporan</label>
+                    <input type="text" id="report-judul" placeholder="Contoh: Laporan Kinerja Operasi Januari 2025" required autocomplete="off">
+                </div>
+
+                <div class="form-group">
+                    <label for="report-file">Upload File Laporan (PDF, Excel, Word)</label>
+                    <input type="file" id="report-file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="report-lembar-pengesahan">Upload Lembar Pengesahan (Opsional)</label>
+                    <input type="file" id="report-lembar-pengesahan" accept=".pdf,.jpg,.jpeg,.png">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-success"><i class="fas fa-save"></i> Simpan Laporan</button>
+                    <button type="button" id="cancel-upload-btn" class="btn-delete">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div id="messageModal" class="modal">
+    <div class="modal-content form-modal">
+        <span class="close-button">&times;</span>
+        <h3><i class="fas fa-envelope"></i> Kotak Pesan</h3>
+        <div id="message-inbox">
+            <p>Kotak pesan Anda kosong.</p>
+        </div>
+    </div>
+</div>
+<div id="search-modal" class="modal">
+    <div class="modal-content search-modal">
+        <span class="close-button">&times;</span>
+        <h3><i class="fas fa-search"></i> Pencarian</h3>
+        <input type="text" id="search-input" placeholder="Cari menu atau dokumen...">
+        <div id="search-results">
+            </div>
+    </div>
+</div>
+<div id="komentarModal" class="modal">
+    <div class="modal-content form-modal">
+        <span class="close-button">&times;</span>
+        <h3><i class="fas fa-comment"></i> Tambah Komentar</h3>
+        <p>Anda akan menambahkan komentar untuk laporan: <strong id="report-title-komentar"></strong></p>
+        <form id="komentar-form">
+            <input type="hidden" id="komentar-report-index">
+            <div class="form-group">
+                <label for="komentar-text">Teks Komentar</label>
+                <textarea id="komentar-text" placeholder="Masukkan komentar Anda di sini..." required></textarea>
+            </div>
+            <button type="submit" class="btn-success">Kirim Komentar</button>
+        </form>
+    </div>
+</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+    
+    <script src="script.js"></script>
+</body>
+</html>
