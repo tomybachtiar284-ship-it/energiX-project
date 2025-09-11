@@ -160,4 +160,43 @@ navLinks.forEach(link => {
     // }
     // ... dan seterusnya
   });
+  // --- File: script.js atau login.script.js ---
+
+// Asumsi Anda sudah menginisialisasi Supabase Client di sini
+// ...
+const supabaseUrl = 'YOUR_SUPABASE_URL';
+const supabaseKey = 'YOUR_SUPABASE_ANON_KEY';
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+// Dapatkan elemen formulir dan pesan
+const signupForm = document.getElementById('signup-form');
+const signupMessage = document.getElementById('signup-message');
+
+// Tambahkan event listener untuk saat formulir dikirim
+signupForm.addEventListener('submit', async (e) => {
+    e.preventDefault(); // Mencegah form refresh halaman
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: {
+                role: 'user' // Secara default, peran pengguna adalah 'user'
+            }
+        }
+    });
+
+    if (error) {
+        signupMessage.textContent = `Pendaftaran gagal: ${error.message}`;
+        signupMessage.style.color = 'red';
+    } else {
+        signupMessage.textContent = 'Pendaftaran berhasil! Silakan periksa email Anda untuk verifikasi.';
+        signupMessage.style.color = 'green';
+        // Opsional: reset formulir setelah pendaftaran
+        signupForm.reset(); 
+    }
+});
 });
