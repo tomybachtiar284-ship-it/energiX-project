@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // --- CEK STATUS LOGIN SAAT APLIKASI DIMULAI ---
     const statusLogin = sessionStorage.getItem('statusLogin');
     console.log("Status login di sessionStorage:", statusLogin);
-    
+
     if (statusLogin !== 'true') {
         window.location.href = 'login.html';
         return;
@@ -46,6 +46,10 @@ document.addEventListener('DOMContentLoaded', function () {
     const clearRecapBtn = document.getElementById('clear-recap-btn');
     const closeButtons = document.querySelectorAll('.close-button');
     const refreshBtn = document.getElementById('refresh-btn');
+    const searchBtn = document.getElementById('search-btn');
+    const searchModal = document.getElementById('search-modal');
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
     const shiftScheduleModal = document.getElementById('shiftScheduleModal');
     const shiftTimesModal = document.getElementById('shiftTimesModal');
     const navBackBtn = document.getElementById('nav-back-btn');
@@ -56,10 +60,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const logoutBtn = document.getElementById('logout-btn');
     const shiftTimesForm = document.getElementById('shift-times-form');
     const itemForm = document.getElementById('item-form');
+    const messageModal = document.getElementById('messageModal');
 
     // --- STATE APLIKASI ---
     let employees = [];
-    let companies = [];
+    let companies = ["PT PLN NPS", "PT MKP", "MKP IC", "SECURITY", "Visitor"];
     let recapLog = [];
     let monitoringLog = [];
     let monthlySchedule = {};
@@ -103,6 +108,12 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // --- FUNGSI MANAJEMEN DATA ---
+    function sanitizeInput(input) {
+        const div = document.createElement('div');
+        div.textContent = input;
+        return div.innerHTML;
+    }
+    
     function saveEmployees() { localStorage.setItem('employees', JSON.stringify(employees)); }
     function saveRecapLog() { localStorage.setItem('recapLog', JSON.stringify(recapLog)); }
     function saveCompanies() { localStorage.setItem('companies', JSON.stringify(companies)); }
@@ -112,10 +123,17 @@ document.addEventListener('DOMContentLoaded', function () {
         const k3Stats = {
             'k3-jam-hilang': document.getElementById('k3-jam-hilang')?.textContent || '0',
             'k3-kecelakaan': document.getElementById('k3-kecelakaan')?.textContent || 'NIHIL',
-            'k3-jam-lalu': document.getElementById('k3-jam-lalu')?.textContent || '0',
-            'k3-jam-total': document.getElementById('k3-jam-total')?.textContent || '0',
+            'k3-jam-lalu': document.getElementById('d-k3-jam-lalu')?.textContent || '0',
+            'k3-jam-total': document.getElementById('d-k3-jam-total')?.textContent || '0',
         };
         localStorage.setItem('k3Stats', JSON.stringify(k3Stats));
+        updateK3Display(k3Stats);
+    }
+    function updateK3Display(stats) {
+        if (document.getElementById('d-k3-jam-hilang')) document.getElementById('d-k3-jam-hilang').textContent = stats['k3-jam-hilang'];
+        if (document.getElementById('d-k3-kecelakaan')) document.getElementById('d-k3-kecelakaan').textContent = stats['k3-kecelakaan'];
+        if (document.getElementById('d-k3-jam-lalu')) document.getElementById('d-k3-jam-lalu').textContent = stats['k3-jam-lalu'];
+        if (document.getElementById('d-k3-jam-total')) document.getElementById('d-k3-jam-total').textContent = stats['k3-jam-total'];
     }
     function saveSchedule() { localStorage.setItem('monthlySchedule', JSON.stringify(monthlySchedule)); }
     function saveShiftRules() { localStorage.setItem('shiftRules', JSON.stringify(shiftRules)); }
@@ -159,7 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
             monthlySchedule = JSON.parse(localStorage.getItem('monthlySchedule')) || {};
         } catch (e) {
             console.error("Gagal memuat data:", e);
-            employees = []; recapLog = []; companies = ["PT PLN NPS", "PT MKP", "MKP IC", "SECURITY", "Visitor"]; monitoringLog = []; monthlySchedule = {};
+            employees = []; recapLog = []; companies = ["PT PLN NPS", "PT MKP", "PT MKP IC", "SECURITY", "Visitor"]; monitoringLog = []; monthlySchedule = {};
         }
         loadShiftRules();
         loadNotepadContent();
@@ -259,8 +277,113 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         }
     }
+    // Fungsi Pencarian
+    function performSearch(query) {
+        const lowerCaseQuery = query.toLowerCase();
+        let resultsHtml = '';
+        let foundResults = false;
 
-    function renderCompanyOptions() { const companySelect = document.getElementById('form-company'); if (companySelect) { companySelect.innerHTML = '<option value="">Pilih Company</option>' + companies.map(company => `<option value="${company}">${company}</option>`).join(''); } }
+        // Cari di menu navigasi
+        const menuItems = document.querySelectorAll('.sidebar .menu ul li a');
+        menuItems.forEach(item => {
+            if (item.textContent.toLowerCase().includes(lowerCaseQuery)) {
+                const pageName = item.dataset.page;
+                resultsHtml += `
+                    <div class="search-result-item" data-page="${pageName}">
+                        <i class="fas fa-link"></i>
+                        <div class="result-text">
+                            <h4>Menu Navigasi: ${item.textContent}</h4>
+                            <p>Arahkan ke halaman ini.</p>
+                        </div>
+                    </div>
+                `;
+                foundResults = true;
+            }
+        });
+
+        // Cari di dokumen
+        dokumenTerkait.forEach(doc => {
+            if (doc.deskripsi.toLowerCase().includes(lowerCaseQuery) || doc.namaFile.toLowerCase().includes(lowerCaseQuery)) {
+                resultsHtml += `
+                    <a href="dokumen/${doc.namaFile}" target="_blank" class="search-result-item">
+                        <i class="fas fa-file-pdf"></i>
+                        <div class="result-text">
+                            <h4>Dokumen: ${doc.deskripsi}</h4>
+                            <p>${doc.namaFile}</p>
+                        </div>
+                    </a>
+                `;
+                foundResults = true;
+            }
+        });
+        
+        // Cari di data karyawan
+        employees.forEach(emp => {
+            if (emp.name.toLowerCase().includes(lowerCaseQuery) || emp.nid.toLowerCase().includes(lowerCaseQuery) || emp.position.toLowerCase().includes(lowerCaseQuery) || emp.company.toLowerCase().includes(lowerCaseQuery)) {
+                resultsHtml += `
+                    <div class="search-result-item" data-page="HUMAN RESOURCE PERFORMANCE">
+                        <i class="fas fa-user"></i>
+                        <div class="result-text">
+                            <h4>Karyawan: ${emp.name} (${emp.nid})</h4>
+                            <p>${emp.position} di ${emp.company}</p>
+                        </div>
+                    </div>
+                `;
+                foundResults = true;
+            }
+        });
+
+        // Cari di data inventaris
+        inventoryItems.forEach(item => {
+            if (item.name.toLowerCase().includes(lowerCaseQuery) || item.code.toLowerCase().includes(lowerCaseQuery) || item.category.toLowerCase().includes(lowerCaseQuery) || item.location.toLowerCase().includes(lowerCaseQuery)) {
+                resultsHtml += `
+                    <div class="search-result-item" data-page="WAREHOUSE & INVENTORY" data-sub="master-data">
+                        <i class="fas fa-boxes"></i>
+                        <div class="result-text">
+                            <h4>Inventaris: ${item.name} (${item.code})</h4>
+                            <p>Kategori: ${item.category}, Stok: ${item.stock}</p>
+                        </div>
+                    </div>
+                `;
+                foundResults = true;
+            }
+        });
+
+
+        if (!foundResults) {
+            resultsHtml = '<p class="no-results">Tidak ada hasil yang ditemukan.</p>';
+        }
+        
+        searchResults.innerHTML = resultsHtml;
+
+        // Tambahkan event listener untuk hasil pencarian menu
+        document.querySelectorAll('.search-result-item[data-page]').forEach(result => {
+            result.addEventListener('click', (e) => {
+                e.preventDefault();
+                const pageName = result.dataset.page;
+                const subPage = result.dataset.sub;
+                closeModal(searchModal);
+                if (subPage) {
+                    navigateTo(pageName);
+                    setTimeout(() => {
+                        // Ini adalah cara sederhana untuk mengarahkan ke sub-menu
+                        const subMenuButton = contentBody.querySelector(`.option-btn[data-action="${subPage}"]`);
+                        if (subMenuButton) {
+                            subMenuButton.click();
+                        }
+                    }, 100);
+                } else {
+                    navigateTo(pageName);
+                }
+            });
+        });
+    }
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            performSearch(e.target.value);
+        });
+    }
+    function renderCompanyOptions() { const companySelect = document.getElementById('form-company'); if (companySelect) { companySelect.innerHTML = '<option value="">Pilih Company</option>' + companies.map(company => `<option value="${sanitizeInput(company)}">${sanitizeInput(company)}</option>`).join(''); } }
 
     function toggleNotepad() {
         const notepadContainer = document.getElementById('notepad-container');
@@ -327,7 +450,7 @@ document.addEventListener('DOMContentLoaded', function () {
                             if (groupedEmployees[regu] && groupedEmployees[regu].length > 0) {
                                 contentHTML += `
                                     <div class="regu-group">
-                                        <h3 class="regu-header">Kelompok: ${regu}</h3>
+                                        <h3 class="regu-header">Kelompok: ${sanitizeInput(regu)}</h3>
                                         <div class="employee-table-container">
                                             <table class="employee-table">
                                                 <thead>
@@ -342,14 +465,14 @@ document.addEventListener('DOMContentLoaded', function () {
                                                 <tbody>
                                                     ${groupedEmployees[regu].map(emp => `
                                                         <tr>
-                                                            <td>${emp.nid}</td>
-                                                            <td>${emp.name}</td>
-                                                            <td>${emp.position}</td>
-                                                            <td>${emp.company}</td>
+                                                            <td>${sanitizeInput(emp.nid)}</td>
+                                                            <td>${sanitizeInput(emp.name)}</td>
+                                                            <td>${sanitizeInput(emp.position)}</td>
+                                                            <td>${sanitizeInput(emp.company)}</td>
                                                             <td class="actions">
-                                                                <button class="btn-edit" data-action="edit-employee" data-nid="${emp.nid}"><i class="fas fa-edit"></i> Edit</button>
-                                                                <button class="btn-delete-action btn-delete" data-action="delete-employee" data-nid="${emp.nid}"><i class="fas fa-trash"></i> Hapus</button>
-                                                                <button class="btn-barcode" data-action="download-barcode" data-nid="${emp.nid}" data-name="${emp.name}"><i class="fas fa-qrcode"></i> Barcode</button>
+                                                                <button class="btn-edit" data-action="edit-employee" data-nid="${sanitizeInput(emp.nid)}"><i class="fas fa-edit"></i> Edit</button>
+                                                                <button class="btn-delete-action btn-delete" data-action="delete-employee" data-nid="${sanitizeInput(emp.nid)}"><i class="fas fa-trash"></i> Hapus</button>
+                                                                <button class="btn-barcode" data-action="download-barcode" data-nid="${sanitizeInput(emp.nid)}" data-name="${sanitizeInput(emp.name)}"><i class="fas fa-qrcode"></i> Barcode</button>
                                                             </td>
                                                         </tr>
                                                     `).join('')}
@@ -389,7 +512,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    function renderMonitoringLog() { if (monitoringLogBody) { monitoringLogBody.innerHTML = monitoringLog.slice(0).reverse().map(log => `<tr><td>${new Date(log.timestamp).toLocaleTimeString('id-ID', { hour12: false })}</td><td>${log.name}</td><td>${log.nid}</td><td>${log.position}</td><td>${log.company}</td><td data-status="${log.status.toLowerCase()}">${log.status}</td><td class="log-keterangan">${log.keterangan || '-'}</td></tr>`).join(''); } }
+    function renderMonitoringLog() { if (monitoringLogBody) { monitoringLogBody.innerHTML = monitoringLog.slice(0).reverse().map(log => `<tr><td>${sanitizeInput(new Date(log.timestamp).toLocaleTimeString('id-ID', { hour12: false }))}</td><td>${sanitizeInput(log.name)}</td><td>${sanitizeInput(log.nid)}</td><td>${sanitizeInput(log.position)}</td><td>${sanitizeInput(log.company)}</td><td data-status="${sanitizeInput(log.status.toLowerCase())}">${sanitizeInput(log.status)}</td><td class="log-keterangan">${sanitizeInput(log.keterangan || '-')}</td></tr>`).join(''); } }
     
     function openEmployeeForm(employeeData = null) {
         employeeForm.reset();
@@ -464,15 +587,15 @@ document.addEventListener('DOMContentLoaded', function () {
     function downloadExcelTemplate() { const ws = XLSX.utils.json_to_sheet([{ NID: "CONTOH123", NAMA: "NAMA KARYAWAN", JOBTITLE: "POSISI JABATAN", COMPANY: "PT PLN NPS", REGU: "A" }]); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Template Data Karyawan"); XLSX.writeFile(wb, "Template_Impor_Karyawan.xlsx"); }
     function downloadBarcode(nid, name) { try { const qr = qrcode(0, 'L'); qr.addData(nid); qr.make(); const link = document.createElement("a"); link.href = qr.createDataURL(8, 8); link.download = `qrcode-${name.replace(/ /g, '_')}-${nid}.png`; link.click(); } catch (e) { console.error("Error membuat QR Code:", e); } }
     function updateClock() { if (clockElement) clockElement.textContent = new Date().toLocaleString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).replace(/\./g, ':'); }
-    function updateEmployeeDetails(employee) { if (detailsPhoto) { detailsPhoto.src = employee.photoUrl || `https://placehold.co/300x400/cccccc/333?text=${employee.name.split(' ')[0]}`; detailsName.textContent = employee.name; detailsNid.textContent = employee.nid; detailsPosition.textContent = employee.position; detailsStatus.textContent = employee.inOutStatus.toUpperCase(); detailsCompanyLogoImg.src = companyLogos[employee.company] || 'https://placehold.co/100x100/ffffff/333?text=Logo'; } }
+    function updateEmployeeDetails(employee) { if (detailsPhoto) { detailsPhoto.src = employee.photoUrl || `https://placehold.co/300x400/cccccc/333?text=${employee.name.split(' ')[0]}`; detailsName.textContent = sanitizeInput(employee.name); detailsNid.textContent = sanitizeInput(employee.nid); detailsPosition.textContent = sanitizeInput(employee.position); detailsStatus.textContent = sanitizeInput(employee.inOutStatus.toUpperCase()); detailsCompanyLogoImg.src = companyLogos[employee.company] || 'https://placehold.co/100x100/ffffff/333?text=Logo'; } }
     function updateManpowerStats() { if (statPlnNps) { const count = companies.reduce((acc, company) => ({ ...acc, [company]: 0 }), {}); employees.forEach(emp => { if (emp.inOutStatus === 'Masuk' && count[emp.company] !== undefined) count[emp.company]++; }); statPlnNps.textContent = count["PT PLN NPS"] || 0; statMkp.textContent = count["PT MKP"] || 0; statMkpIc.textContent = count["MKP IC"] || 0; statSecurity.textContent = count["SECURITY"] || 0; statVisitor.textContent = count["Visitor"] || 0; } }
     function addLogEntry(employee, status, keterangan = '-') {
         const newLogEntry = { timestamp: new Date().toISOString(), name: employee.name, nid: employee.nid, position: employee.position, company: employee.company, status, keterangan };
         monitoringLog.unshift(newLogEntry);
+        recapLog.unshift(newLogEntry);
         renderMonitoringLog();
+        saveRecapLog();
         localStorage.setItem('monitoringLog', JSON.stringify(monitoringLog));
-        // Versi yang sudah diperbaiki
-        if (monitoringLog.length >= 5) { recapLog.unshift(...monitoringLog); saveRecapLog(); monitoringLog = []; localStorage.removeItem('monitoringLog'); }
     }
     function processScan() {
         if (!nidScannerInput) return;
@@ -489,7 +612,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const employeeRegu = employee.regu || 'Daytime';
             const shiftForToday = (employeeRegu === 'Daytime') ? 'Daytime' : (monthlySchedule[todayKey] ? monthlySchedule[todayKey][employeeRegu] : '');
-            if (shiftForToday && shiftForToday !== 'Libur' && shiftRules[shiftForToday]) { const rule = shiftRules[shiftForToday].start; if ((now.getHours() * 60 + now.getMinutes()) > (rule.hour * 60 + rule.minute)) { keterangan = 'Terlambat'; lateSound.play(); } } else { keterangan = (shiftForToday === 'Libur') ? 'Hari Libur' : 'Jadwal Belum Diatur'; }
+            if (shiftForToday && shiftForToday !== 'Libur' && shiftRules[shiftForToday]) { const rule = shiftRules[shiftForToday].start; if ((now.getHours() * 6 + now.getMinutes()) > (rule.hour * 60 + rule.minute)) { keterangan = 'Terlambat'; lateSound.play(); } } else { keterangan = (shiftForToday === 'Libur') ? 'Hari Libur' : 'Jadwal Belum Diatur'; }
         }
         updateEmployeeDetails(employee);
         addLogEntry(employee, newStatus, keterangan);
@@ -499,7 +622,7 @@ document.addEventListener('DOMContentLoaded', function () {
         nidScannerInput.focus();
     }
     function openMonitoringDashboard() { openModal(monitoringModal); updateClock(); updateManpowerStats(); if (clockInterval) clearInterval(clockInterval); clockInterval = setInterval(updateClock, 1000); if (nidScannerInput) nidScannerInput.focus(); }
-    function renderRecapTable() { if (recapLogBody) { recapLog.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)); recapLogBody.innerHTML = recapLog.map(log => `<tr><td>${new Date(log.timestamp).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' })}</td><td>${log.name}</td><td>${log.nid}</td><td>${log.position}</td><td>${log.company}</td><td>${log.status}</td><td class="log-keterangan">${log.keterangan || '-'}</td></tr>`).join(''); } }
+    function renderRecapTable() { if (recapLogBody) { recapLog.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)); recapLogBody.innerHTML = recapLog.map(log => `<tr><td>${sanitizeInput(new Date(log.timestamp).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'medium' }))}</td><td>${sanitizeInput(log.name)}</td><td>${sanitizeInput(log.nid)}</td><td>${sanitizeInput(log.position)}</td><td>${sanitizeInput(log.company)}</td><td>${sanitizeInput(log.status)}</td><td class="log-keterangan">${sanitizeInput(log.keterangan || '-')}</td></tr>`).join(''); } }
     function openRecapModal() { renderRecapTable(); openModal(recapModal); }
     function downloadRecapExcel() { if (recapLog.length === 0) { showToast("Tidak ada data rekap untuk diunduh.", false); return; } const dataForExcel = recapLog.map(log => ({ Waktu: new Date(log.timestamp).toLocaleString('id-ID'), Nama: log.name, NID: log.nid, Jobtitle: log.position, Company: log.company, Status: log.status, Keterangan: log.keterangan || '-' })); const ws = XLSX.utils.sheet_add_json(XLSX.utils.json_to_sheet([]), dataForExcel); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Rekap Aktivitas"); XLSX.writeFile(wb, `Rekap_Aktivitas_${new Date().toISOString().slice(0, 10)}.xlsx`); }
     function clearRecapData() { if ((recapLog.length > 0 || monitoringLog.length > 0) && confirm("Yakin ingin menghapus SEMUA data rekapitulasi DAN log monitoring?")) { recapLog = []; saveRecapLog(); monitoringLog = []; if (monitoringLogBody) monitoringLogBody.innerHTML = ''; localStorage.removeItem('monitoringLog'); employees.forEach(emp => emp.inOutStatus = 'Keluar'); saveEmployees(); navigateTo('HUMAN RESOURCE PERFORMANCE'); showToast("Data rekapitulasi dan log monitoring telah dihapus."); } }
@@ -916,7 +1039,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (el) el.innerText = value;
         };
 
-        setText('rincian-modal-title', `Rincian Perhitungan (untuk Beban ${data.bebanMw} MW)`);
+        setText('rincian-modal-title', `Rincian Perhitungan (untuk Beban ${sanitizeInput(data.bebanMw)} MW)`);
 
         setText('detail-beban-1', data.bebanMw);
         setText('detail-energi-listrik', formatAngka(energiListrik_kkal, 0));
@@ -942,8 +1065,6 @@ document.addEventListener('DOMContentLoaded', function () {
         setText('detail-persen-bb', 100 - (data.persenCoFiring * 100));
         setText('detail-energi-panas-4', formatAngka(energiPanasInput_kkal, 0));
         setText('detail-co-energi-bb', formatAngka(energiDariBatubara_kkal, 0));
-        setText('detail-co-energi-bio-2', formatAngka(energiDariBiomassa_kkal, 0));
-        setText('detail-kalor-bio', formatAngka(data.kalorBiomassa, 0));
         setText('detail-co-massa-bio', formatAngka(massaBiomassa_kg_jam));
         setText('detail-co-energi-bb-2', formatAngka(energiDariBatubara_kkal, 0));
         setText('detail-kalor-bb-2', formatAngka(data.kalorBatubara, 0));
@@ -968,9 +1089,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!tabelDokumenBody) return;
         tabelDokumenBody.innerHTML = dokumenTerkait.map((doc, index) => `
             <tr>
-                <td><a href="dokumen/${doc.namaFile}" target="_blank">${doc.namaFile}</a></td>
-                <td>${doc.deskripsi}</td>
-                <td>${new Date(doc.tanggal).toLocaleDateString('id-ID')}</td>
+                <td><a href="dokumen/${sanitizeInput(doc.namaFile)}" target="_blank">${sanitizeInput(doc.namaFile)}</a></td>
+                <td>${sanitizeInput(doc.deskripsi)}</td>
+                <td>${sanitizeInput(new Date(doc.tanggal).toLocaleDateString('id-ID'))}</td>
                 <td class="actions">
                     <button class="btn-delete" data-index="${index}"><i class="fas fa-trash"></i> Hapus</button>
                 </td>
@@ -983,10 +1104,10 @@ document.addEventListener('DOMContentLoaded', function () {
         catatanList.innerHTML = catatanReferensi.map((cat, index) => `
             <div class="catatan-item">
                 <div class="catatan-header">
-                    <span>${new Date(cat.timestamp).toLocaleDateString('id-ID')}</span>
+                    <span>${sanitizeInput(new Date(cat.timestamp).toLocaleDateString('id-ID'))}</span>
                     <button class="btn-delete btn-sm" data-index="${index}"><i class="fas fa-trash"></i></button>
                 </div>
-                <p>${cat.teks}</p>
+                <p>${sanitizeInput(cat.teks)}</p>
             </div>
         `).join('');
     }
@@ -1085,15 +1206,15 @@ document.addEventListener('DOMContentLoaded', function () {
             inventoryItems.forEach((item, index) => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${item.code}</td>
-                    <td>${item.name}</td>
-                    <td>${item.category}</td>
-                    <td>${item.unit || '-'}</td>
-                    <td>${item.stock}</td>
-                    <td>${item.reorderPoint || '-'}</td>
-                    <td>${item.supplier || '-'}</td>
-                    <td>${item.location}</td>
-                    <td>${item.expiry || '-'}</td>
+                    <td>${sanitizeInput(item.code)}</td>
+                    <td>${sanitizeInput(item.name)}</td>
+                    <td>${sanitizeInput(item.category)}</td>
+                    <td>${sanitizeInput(item.unit || '-')}</td>
+                    <td>${sanitizeInput(item.stock)}</td>
+                    <td>${sanitizeInput(item.reorderPoint || '-')}</td>
+                    <td>${sanitizeInput(item.supplier || '-')}</td>
+                    <td>${sanitizeInput(item.location)}</td>
+                    <td>${sanitizeInput(item.expiry || '-')}</td>
                     <td class="actions">
                         <button class="btn-primary" data-action="detail-item" data-index="${index}"><i class="fas fa-info-circle"></i> Detail</button>
                         <button class="btn-edit" data-action="edit-item" data-index="${index}"><i class="fas fa-edit"></i> Edit</button>
@@ -1172,10 +1293,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         <tbody>
                             ${itemTransactions.map(log => `
                                 <tr>
-                                    <td>${new Date(log.timestamp).toLocaleString('id-ID')}</td>
-                                    <td>${log.type}</td>
-                                    <td>${log.quantity} ${item.unit}</td>
-                                    <td>${log.notes || '-'}</td>
+                                    <td>${sanitizeInput(new Date(log.timestamp).toLocaleString('id-ID'))}</td>
+                                    <td>${sanitizeInput(log.type)}</td>
+                                    <td>${sanitizeInput(log.quantity)} ${sanitizeInput(item.unit)}</td>
+                                    <td>${sanitizeInput(log.notes || '-')}</td>
                                 </tr>
                             `).join('')}
                         </tbody>
@@ -1189,18 +1310,17 @@ document.addEventListener('DOMContentLoaded', function () {
         content.innerHTML = `
             <div class="detail-section">
                 <h4>Informasi Utama</h4>
-                <p><strong>Kode Barang:</strong> ${item.code}</p>
-                <p><strong>Nama Barang:</strong> ${item.name}</p>
-                <p><strong>Kategori:</strong> ${item.category}</p>
-                <p><strong>Satuan:</strong> ${item.unit || '-'}</p>
-                <p><strong>Lokasi Gudang:</strong> ${item.location}</p>
-                <p><strong>Tanggal Kadaluarsa:</strong> ${item.expiry || '-'}</p>
+                <p><strong>Kode Barang:</strong> ${sanitizeInput(item.code)}</p>
+                <p><strong>Nama Barang:</strong> ${sanitizeInput(item.name)}</p>
+                <p><strong>Kategori:</strong> ${sanitizeInput(item.category)}</p>
+                <p><strong>Satuan:</strong> ${sanitizeInput(item.unit || '-')}</p>
+                <p><strong>Lokasi Gudang:</strong> ${sanitizeInput(item.location)}</p>
+                <p><strong>Tanggal Kadaluarsa:</strong> ${sanitizeInput(item.expiry || '-')}</p>
             </div>
             <div class="detail-section" style="margin-top: 20px;">
                 <h4>Status Stok</h4>
-                <p><strong>Stok Saat Ini:</strong> ${item.stock} ${item.unit || ''}</p>
-                <p><strong>Reorder Point (Min. Stok):</strong> ${item.reorderPoint || '-'} ${item.unit || ''}</p>
-                <p><strong>Supplier/Vendor:</strong> ${item.supplier || '-'}</p>
+                <p><strong>Stok Saat Ini:</strong> ${sanitizeInput(item.stock)} ${sanitizeInput(item.unit || '')}</p>
+                <p><strong>Reorder Point (Min. Stok):</strong> ${sanitizeInput(item.reorderPoint || '-')} ${sanitizeInput(item.unit || '')}</p>
             </div>
             <div class="detail-section" style="margin-top: 20px;">
                 <h4>Riwayat Transaksi</h4>
@@ -1262,6 +1382,11 @@ document.addEventListener('DOMContentLoaded', function () {
     
                 if (itemIndex === -1) {
                     showToast('Barang ini tidak ada di Master Data. Harap tambahkan terlebih dahulu.', false);
+                    return;
+                }
+                
+                if (isNaN(quantity) || quantity <= 0) {
+                    showToast('Jumlah harus berupa angka positif.', false);
                     return;
                 }
                 
@@ -1399,7 +1524,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     </div>
                 </div>`;
         } else {
-            contentHTML = `<h3 style="text-align: center; margin-top: 20px;"><i class="fas fa-info-circle"></i> ${menuName.replace(/-/g, ' ').toUpperCase()}</h3><p style="text-align: center; color: #64748b;">Konten untuk modul ini akan segera hadir.</p>`;
+            contentHTML = `<h3 style="text-align: center; margin-top: 20px;"><i class="fas fa-info-circle"></i> ${sanitizeInput(menuName.replace(/-/g, ' ').toUpperCase())}</h3><p style="text-align: center; color: #64748b;">Konten untuk modul ini akan segera hadir.</p>`;
         }
     
         dynamicContent.innerHTML = contentHTML;
@@ -1444,7 +1569,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span class="close-button">&times;</span>
                         <h3>Pilih Opsi Dashboard</h3>
                         <div class="options-grid">
-                            ${Array.from(menuLinks).filter(link => link.dataset.page !== 'DASHBOARD' && link.dataset.page !== 'TOOLS' && link.dataset.page !== 'WAREHOUSE & INVENTORY' && link.dataset.page !== 'REFERENSI DAN DATABASE').map(link => `<button class="option-btn" data-summary="${link.dataset.page.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-')}">${link.dataset.page}</button>`).join('')}
+                            ${Array.from(menuLinks).filter(link => link.dataset.page !== 'DASHBOARD' && link.dataset.page !== 'TOOLS' && link.dataset.page !== 'WAREHOUSE & INVENTORY' && link.dataset.page !== 'REFERENSI DAN DATABASE').map(link => `<button class="option-btn" data-summary="${sanitizeInput(link.dataset.page.toLowerCase().replace(/ & /g, '-').replace(/ /g, '-'))}">${sanitizeInput(link.dataset.page)}</button>`).join('')}
                         </div>
                     </div>
                 </div>`;
@@ -1464,7 +1589,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         const attendancePercentage = totalEmployees > 0 ? ((activeToday / totalEmployees) * 100).toFixed(1) : 0;
                         const combinedLog = [...monitoringLog, ...recapLog];
                         const recentActivities = combinedLog.slice(0, 5);
-                        const recentActivitiesHTML = recentActivities.length > 0 ? recentActivities.map(log => `<li><div class="detail"><div class="name">${log.name}</div><div class="time">${new Date(log.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</div></div><div class="status-wrapper">${log.keterangan && log.keterangan !== '-' ? `<span class="status keterangan-status">${log.keterangan}</span>` : ''}<span class="status ${log.status.toLowerCase()}">${log.status}</span></div></li>`).join('') : '<li>Tidak ada aktivitas terbaru.</li>';
+                        const recentActivitiesHTML = recentActivities.length > 0 ? recentActivities.map(log => `<li><div class="detail"><div class="name">${sanitizeInput(log.name)}</div><div class="time">${sanitizeInput(new Date(log.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }))}</div></div><div class="status-wrapper">${log.keterangan && log.keterangan !== '-' ? `<span class="status keterangan-status">${sanitizeInput(log.keterangan)}</span>` : ''}<span class="status ${sanitizeInput(log.status.toLowerCase())}">${sanitizeInput(log.status)}</span></div></li>`).join('') : '<li>Tidak ada aktivitas terbaru.</li>';
                         content = `
                             <div class="hr-dashboard-container">
                                 <button id="hr-fullscreen-btn" title="Toggle Fullscreen"><i class="fas fa-expand"></i></button>
@@ -1544,7 +1669,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         break;
                     default:
                         const title = summaryType.replace(/-/g, ' ').toUpperCase();
-                        content = `<div class="summary-content"><h3>${title}</h3><p>Data untuk modul ini belum tersedia.</p></div>`;
+                        content = `<div class="summary-content"><h3>${sanitizeInput(title)}</h3><p>Data untuk modul ini belum tersedia.</p></div>`;
                 }
                 if (summaryType !== 'equipment-management') {
                     container.innerHTML = content;
@@ -1706,11 +1831,11 @@ document.addEventListener('DOMContentLoaded', function () {
                                         history.pushState({ page: pageName, sub: contentToShow, sub2: maintenanceType, sub3: categoryType }, '', `#${pageName.toLowerCase().replace(/ /g, '-')}/${contentToShow}/${maintenanceType}/${categoryType}`);
                                         maintButton.parentElement.classList.add('hidden');
                                         catButton.parentElement.classList.add('hidden');
-                                        document.getElementById('category-content-display').innerHTML = `<h3>Daftar Peralatan untuk Kategori: ${categoryType.toUpperCase()}</h3><p>Tabel data akan ditampilkan di sini...</p>`;
+                                        document.getElementById('category-content-display').innerHTML = `<h3>Daftar Peralatan untuk Kategori: ${sanitizeInput(categoryType.toUpperCase())}</h3><p>Tabel data akan ditampilkan di sini...</p>`;
                                     });
                                 });
                             } else {
-                                maintenanceContent.innerHTML = `<h3>Data untuk: ${maintenanceType.toUpperCase()}</h3><p>Tabel atau konten akan ditampilkan di sini.</p>`;
+                                maintenanceContent.innerHTML = `<h3>Data untuk: ${sanitizeInput(maintenanceType.toUpperCase())}</h3><p>Tabel atau konten akan ditampilkan di sini.</p>`;
                                 maintButton.parentElement.classList.add('hidden');
                             }
                         }
@@ -1725,6 +1850,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             });
         } else if (pageName === 'WAREHOUSE & INVENTORY') {
+            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${sanitizeInput(pageName)}</strong> sedang dalam pengembangan.</p>`;
             const warehouseContent = document.getElementById('warehouse-content');
             if (warehouseContent) {
                 contentBody.innerHTML = warehouseContent.innerHTML;
@@ -1739,7 +1865,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             mainMenu.style.display = 'block';
             dynamicContent.style.display = 'none';
-            backBtn.style.display = 'none';
+            backBtn.style.display = 'inline-flex';
             
             const optionsGrid = contentBody.querySelector('.options-grid');
             if (optionsGrid) {
@@ -1756,9 +1882,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 backBtn.style.display = 'none';
             });
         } else if (pageName === 'TOOLS MANAGEMENT') {
-            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${pageName}</strong> sedang dalam pengembangan.</p>`;
+            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${sanitizeInput(pageName)}</strong> sedang dalam pengembangan.</p>`;
         } else if (pageName === 'SOP & WORK INSTRUCTIONS') {
-            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${pageName}</strong> sedang dalam pengembangan.</p>`;
+            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${sanitizeInput(pageName)}</strong> sedang dalam pengembangan.</p>`;
         } else if (pageName === 'RENEWABLE ENERGY') {
             contentBody.innerHTML = `
                 <div class="submenu-bar">
@@ -1965,7 +2091,7 @@ document.addEventListener('DOMContentLoaded', function () {
             `;
             setupRenewableEnergyTabs();
         } else if (pageName === 'CSR') {
-            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${pageName}</strong> sedang dalam pengembangan.</p>`;
+            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${sanitizeInput(pageName)}</strong> sedang dalam pengembangan.</p>`;
         } else if (pageName === 'REPORT MANAGEMENT') {
             contentBody.innerHTML = `
                 <div class="report-management-container">
@@ -1974,68 +2100,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         <button class="submenu-btn" data-report-type="summary"><i class="fas fa-chart-bar"></i> Summary & KPI</button>
                     </div>
                     <div id="report-content-display" class="report-content-display">
-                        <div id="monthly-report-content" style="display: block;">
-                            <div class="monthly-report-container">
-                                <div class="action-bar-top">
-                                    <button id="upload-report-btn" class="btn-primary">
-                                        <i class="fas fa-upload"></i> Upload Report
-                                    </button>
-                                </div>
-                                <div id="monthly-report-form" class="report-form-section" style="display: none;">
-                                    <h3>Formulir Upload Laporan Bulanan</h3>
-                                    <form id="report-upload-form">
-                                        <div class="form-group">
-                                            <label for="report-bidang">Bidang</label>
-                                            <select id="report-bidang" required>
-                                                <option value="">Pilih Bidang</option>
-                                                <option value="RENDAL OP&HAR">RENDAL OP&HAR</option>
-                                                <option value="WAREHOUSE & INVENTORY">WAREHOUSE & INVENTORY</option>
-                                                <option value="PEMELIHARAAN">PEMELIHARAAN</option>
-                                                <option value="KIMIA LINGKUNGAN">KIMIA LINGKUNGAN</option>
-                                                <option value="K3">K3</option>
-                                                <option value="SDM">SDM</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-periode-bulan">Periode</label>
-                                            <div style="display: flex; gap: 10px;">
-                                                <select id="report-periode-bulan" required></select>
-                                                <select id="report-periode-tahun" required></select>
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-judul">Judul Laporan</label>
-                                            <input type="text" id="report-judul" placeholder="Contoh: Laporan Kinerja Operasi Januari 2025" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-file">Upload File Laporan (PDF, Excel, Word)</label>
-                                            <input type="file" id="report-file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-lembar-pengesahan">Upload Lembar Pengesahan</label>
-                                            <input type="file" id="report-lembar-pengesahan" accept=".pdf,.jpg,.jpeg,.png">
-                                        </div>
-                                        <button type="submit" class="btn-success"><i class="fas fa-save"></i> Simpan Laporan</button>
-                                        <button type="button" id="cancel-upload-btn" class="btn-delete">Batal</button>
-                                    </form>
-                                </div>
-                                <div id="monthly-report-list" class="report-list-section">
-                                    <h3>Daftar Laporan Bulanan</h3>
-                                    <p style="text-align:center; color:#64748b;">Belum ada laporan yang diunggah.</p>
-                                </div>
-                            </div>
                         </div>
-                        <div id="summary-report-content" style="display:none;">
-                            <h3>Ringkasan & KPI</h3>
-                            <p>Konten untuk ringkasan dan KPI.</p>
-                        </div>
-                    </div>
                 </div>
             `;
             setupReportManagementListeners();
         } else {
-            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${pageName}</strong> sedang dalam pengembangan.</p>`;
+            contentBody.innerHTML = `<p>Konten untuk halaman <strong>${sanitizeInput(pageName)}</strong> sedang dalam pengembangan.</p>`;
         }
 
         if (addToHistory && !['RENEWABLE ENERGY', 'REFERENSI DAN DATABASE'].includes(pageName)) {
@@ -2052,9 +2122,6 @@ document.addEventListener('DOMContentLoaded', function () {
             navigateTo(event.state.page, false);
         }
     });
-
-    if (navBackBtn) navBackBtn.addEventListener('click', () => history.back());
-    if (navForwardBtn) navForwardBtn.addEventListener('click', () => history.forward());
 
     closeButtons.forEach(button => button.addEventListener('click', () => closeModal(button.closest('.modal'))));
     formPhotoInput.addEventListener('change', (e) => {
@@ -2134,7 +2201,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     renderMasterData();
                     showToast('Barang berhasil dihapus.', true);
                 }
-           // Di dalam switch (action) Anda, ganti 'case' lama dengan ini
+                break;
             case 'kirim-laporan':
                 const indexToKirim = e.target.closest('button').dataset.index;
                 const reportToKirim = monthlyReports[indexToKirim];
@@ -2144,8 +2211,41 @@ document.addEventListener('DOMContentLoaded', function () {
                     saveMonthlyReports();
                     showToast(`Laporan "${reportToKirim.judul}" berhasil dikirim!`, true);
                     renderMonthlyReportList();
-                    
-                
+                }
+                break;
+             case 'unduh-laporan':
+                const indexToUnduh = e.target.closest('button').dataset.index;
+                const reportToUnduh = monthlyReports[indexToUnduh];
+                if (reportToUnduh) {
+                    window.open(`dokumen/${reportToUnduh.namaFile}`, '_blank');
+                }
+                break;
+             case 'edit-report':
+                const reportIndex = editBtn.dataset.index;
+                openEditReportForm(parseInt(reportIndex));
+                break;
+            case 'hapus-laporan':
+            case 'hapus-laporan-summary':
+                const indexToDelete = e.target.closest('button').dataset.index;
+                if (confirm(`Yakin ingin menghapus laporan ini?`)) {
+                    monthlyReports.splice(indexToDelete, 1);
+                    saveMonthlyReports();
+                    // Di sini kita panggil ulang fungsi yang sesuai dengan tab yang sedang aktif
+                    if (document.querySelector('.submenu-btn[data-report-type="monthly"]').classList.contains('active')) {
+                        renderMonthlyReportList();
+                    } else if (document.querySelector('.submenu-btn[data-report-type="summary"]').classList.contains('active')) {
+                        renderReportsSummary();
+                    }
+                    showToast("Laporan berhasil dihapus.", true);
+                }
+                break;
+            case 'tambah-komentar':
+                const komentarIndex = targetButton.dataset.index;
+                const reportKomentar = monthlyReports[komentarIndex];
+                if (reportKomentar) {
+                    document.getElementById('komentar-report-index').value = komentarIndex;
+                    document.getElementById('report-title-komentar').textContent = reportKomentar.judul;
+                    openModal(document.getElementById('komentarModal'));
                 }
                 break;
         }
@@ -2175,6 +2275,21 @@ document.addEventListener('DOMContentLoaded', function () {
         editProfileBtn.addEventListener('click', (e) => {
             e.preventDefault();
             openEditProfileModal();
+        });
+    }
+    
+    // Tambahkan event listener untuk tombol pencarian di sini
+    if (searchBtn) {
+        searchBtn.addEventListener('click', () => {
+            openModal(searchModal);
+            searchInput.focus();
+        });
+    }
+
+    // Tambahkan event listener pada input pencarian untuk memicu pencarian
+    if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+            performSearch(e.target.value);
         });
     }
 
@@ -2208,7 +2323,6 @@ document.addEventListener('DOMContentLoaded', function () {
         itemForm.addEventListener('submit', handleItemFormSubmit);
     }
     
-
     if (downloadRecapBtn) downloadRecapBtn.addEventListener('click', downloadRecapExcel);
     if (clearRecapBtn) clearRecapBtn.addEventListener('click', clearRecapData);
     if (toggleFullscreenBtn) toggleFullscreenBtn.addEventListener('click', toggleFullscreen);
@@ -2230,7 +2344,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (scanButton) scanButton.addEventListener('click', processScan);
     if (nidScannerInput) nidScannerInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') processScan(); });
     if (monitoringFooter) monitoringFooter.addEventListener('click', (e) => { const editButton = e.target.closest('.k3-edit-btn'); if (editButton) { const targetId = editButton.dataset.target; const pElement = document.getElementById(targetId); const newValue = prompt(`Masukkan nilai baru untuk "${pElement.previousElementSibling.textContent}":`, pElement.textContent); if (newValue !== null && newValue.trim() !== "") { pElement.textContent = newValue.trim().toUpperCase(); saveK3Stats(); showToast("Statistik K3 berhasil diperbarui."); } } });
-
+    
     if (logoutBtn) {
         logoutBtn.addEventListener('click', () => {
             sessionStorage.clear();
@@ -2245,93 +2359,182 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Fungsi untuk menampilkan daftar laporan bulanan
     function renderMonthlyReportList() {
-        const listContainer = document.getElementById('monthly-report-list');
-        if (!listContainer) return;
-        
+        const reportsContainer = document.getElementById('reports-container');
+        const showReportsBtn = document.getElementById('show-reports-btn');
         const monthlyReports = JSON.parse(localStorage.getItem('monthlyReports')) || [];
         
+        if (!reportsContainer) return;
+
         if (monthlyReports.length === 0) {
-            listContainer.innerHTML = `
-                <h3>Daftar Laporan Umum</h3>
-                <p style="text-align:center; color:#64748b;">Belum ada laporan yang diunggah.</p>
-            `;
+            reportsContainer.innerHTML = `<p style="text-align:center; color:#64748b; padding: 20px;">Belum ada laporan yang diunggah.</p>`;
+            if (showReportsBtn) {
+                showReportsBtn.style.display = 'none';
+            }
         } else {
             const reportHtml = monthlyReports.map((report, index) => {
-                // Di dalam monthlyReports.map(...)
-            const fileLink = `dokumen/${report.namaFile}`;
-            // Di dalam monthlyReports.map(...)
-            let actionButtons = `
-                <a href="dokumen/${report.namaFile}" target="_blank" class="btn-sm btn-primary"><i class="fas fa-file-download"></i> Unduh</a>
-                <button class="btn-sm btn-delete" data-index="${index}" data-report-type="monthly-list"><i class="fas fa-trash"></i> Hapus</button>
-            `;
+            let actionButtons = '';
+            let komentarSection = '';
 
-            // Tampilkan tombol "Kirim" hanya jika statusnya belum 'Terkirim'
-            if (report.status !== 'Terkirim') {
+            if (report.status === 'Terkirim') {
                 actionButtons = `
+                    <a href="dokumen/${sanitizeInput(report.namaFile)}" target="_blank" class="btn-sm btn-primary"><i class="fas fa-file-download"></i> Unduh</a>
+                    <button class="btn-sm btn-delete" data-index="${index}" data-action="hapus-laporan"><i class="fas fa-trash"></i> Hapus</button>
+                `;
+            } else {
+                actionButtons = `
+                    <button class="btn-sm btn-edit" data-action="edit-report" data-index="${index}"><i class="fas fa-edit"></i> Edit</button>
                     <button class="btn-sm btn-success" data-action="kirim-laporan" data-index="${index}"><i class="fas fa-paper-plane"></i> Kirim</button>
-                    ${actionButtons}
+                    <a href="dokumen/${sanitizeInput(report.namaFile)}" target="_blank" class="btn-sm btn-primary"><i class="fas fa-file-download"></i> Unduh</a>
+                    <button class="btn-sm btn-delete" data-index="${index}" data-action="hapus-laporan"><i class="fas fa-trash"></i> Hapus</button>
+                `;
+            }
+
+            if (report.komentar && report.komentar.length > 0) {
+                komentarSection = `
+                    <div class="komentar-section">
+                        <h4>Riwayat Komentar:</h4>
+                        <ul>
+                            ${report.komentar.map(kom => `
+                                <li><strong>${sanitizeInput(kom.pengirim)}</strong> (${sanitizeInput(new Date(kom.timestamp).toLocaleString())}): ${sanitizeInput(kom.teks)}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
                 `;
             }
 
             return `
                 <div class="report-item">
                     <div class="report-details">
-                        <p class="report-title">${report.judul}</p>
+                        <p class="report-title">${sanitizeInput(report.judul)}</p>
                         <p class="report-meta">
-                            Periode: ${report.periode} | 
-                            Bidang: ${report.bidang}
-                            ${report.status ? `| Status: <strong>${report.status}</strong>` : ''}
+                            Periode: ${sanitizeInput(report.periode)} |  
+                            Bidang: ${sanitizeInput(report.bidang)}
+                            ${report.status ? `| Status: <strong>${sanitizeInput(report.status)}</strong>` : ''}
                         </p>
                     </div>
                     <div class="report-actions">
                         ${actionButtons}
                     </div>
+                    ${komentarSection}
                 </div>
             `;
             }).join('');
 
-            listContainer.innerHTML = `
-                <h3>Daftar Laporan Umum</h3>
-                <div class="report-list-items">${reportHtml}</div>
-            `;
+            reportsContainer.innerHTML = `<div class="report-list-items">${reportHtml}</div>`;
+            if (showReportsBtn) {
+                showReportsBtn.style.display = 'inline-flex';
+            }
         }
+    }
+    
+    function openEditReportForm(reportIndex) {
+        const reportToEdit = monthlyReports[reportIndex];
+        if (!reportToEdit) {
+            showToast('Laporan tidak ditemukan.', false);
+            return;
+        }
+
+        const form = document.getElementById('report-upload-form');
+        document.getElementById('report-bidang').value = reportToEdit.bidang;
+        
+        const [bulan, tahun] = reportToEdit.periode.split('-');
+        document.getElementById('report-periode-bulan').value = bulan;
+        document.getElementById('report-periode-tahun').value = tahun;
+        
+        document.getElementById('report-judul').value = reportToEdit.judul;
+
+        // Kosongkan input file untuk mencegah update yang tidak disengaja
+        document.getElementById('report-file').required = false;
+        document.getElementById('report-lembar-pengesahan').required = false;
+        
+        const fileLabel = document.querySelector('#report-upload-form label[for="report-file"]');
+        if (fileLabel) fileLabel.innerHTML = `Update File Laporan (Opsional)`;
+
+        const pengesahanLabel = document.querySelector('#report-upload-form label[for="report-lembar-pengesahan"]');
+        if (pengesahanLabel) pengesahanLabel.innerHTML = `Update Lembar Pengesahan (Opsional)`;
+        
+        // Simpan indeks laporan yang sedang diedit di form
+        form.dataset.editIndex = reportIndex;
+        
+        document.getElementById('monthly-report-form').style.display = 'block';
+        document.getElementById('upload-report-btn').style.display = 'none';
+        
+        // Perbarui teks tombol Simpan
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Perubahan';
     }
 
     // Fungsi untuk menangani unggahan laporan
     function handleReportUpload(e) {
         e.preventDefault();
+        const form = document.getElementById('report-upload-form');
+        const isEditing = form.dataset.editIndex !== undefined;
+        const reportIndex = parseInt(form.dataset.editIndex);
+
         const bidang = document.getElementById('report-bidang').value;
         const bulan = document.getElementById('report-periode-bulan').value;
         const tahun = document.getElementById('report-periode-tahun').value;
         const judul = document.getElementById('report-judul').value;
-        const fileLaporan = document.getElementById('report-file').files[0];
-        const filePengesahan = document.getElementById('report-lembar-pengesahan').files[0];
+        const fileLaporanInput = document.getElementById('report-file');
+        const filePengesahanInput = document.getElementById('report-lembar-pengesahan');
 
-        if (!fileLaporan) {
+        const fileLaporan = fileLaporanInput.files[0];
+        const filePengesahan = filePengesahanInput.files[0];
+
+        // Pastikan file diunggah jika ini laporan baru
+        if (!fileLaporan && !isEditing) {
             showToast("Mohon unggah file laporan.", false);
             return;
         }
         
-        const newReport = {
-            bidang: bidang,
-            periode: `${bulan}-${tahun}`,
-            judul: judul,
-            namaFile: fileLaporan.name,
-            namaFilePengesahan: filePengesahan ? filePengesahan.name : 'Tidak ada',
-            deskripsi: judul,
-            timestamp: new Date().toISOString(),
-            uploader: sessionStorage.getItem('namaAkun'),
-        };
+        let reportData;
         
-        monthlyReports.push(newReport);
+        if (isEditing) {
+            // Logika untuk mengedit laporan
+            reportData = monthlyReports[reportIndex];
+            reportData.bidang = bidang;
+            reportData.periode = `${bulan}-${tahun}`;
+            reportData.judul = judul;
+            reportData.deskripsi = judul; // Menggunakan judul sebagai deskripsi
+            reportData.timestamp = new Date().toISOString();
+            
+            // Hanya perbarui nama file jika ada file baru yang diunggah
+            if (fileLaporan) { reportData.namaFile = fileLaporan.name; }
+            if (filePengesahan) { reportData.namaFilePengesahan = filePengesahan.name; }
+            
+            showToast('Laporan berhasil diperbarui!', true);
+            delete form.dataset.editIndex; // Hapus indeks edit setelah selesai
+        } else {
+            // Logika untuk laporan baru
+            reportData = {
+                bidang: bidang,
+                periode: `${bulan}-${tahun}`,
+                judul: judul,
+                namaFile: fileLaporan.name,
+                namaFilePengesahan: filePengesahan ? filePengesahan.name : 'Tidak ada',
+                deskripsi: judul,
+                timestamp: new Date().toISOString(),
+                uploader: sessionStorage.getItem('namaAkun'),
+                status: 'Disimpan',
+            };
+            monthlyReports.push(reportData);
+            showToast("Laporan berhasil diunggah dan disimpan.", true)
+        }
+        
         saveMonthlyReports();
         renderMonthlyReportList();
-        showToast("Laporan berhasil diunggah.");
         
-        document.getElementById('report-upload-form').reset();
+        form.reset();
         document.getElementById('monthly-report-form').style.display = 'none';
         document.getElementById('upload-report-btn').style.display = 'inline-flex';
+        
+        // Kembalikan tombol ke kondisi awal
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Laporan';
+        
+        document.getElementById('report-file').required = true;
     }
+
 
     // Fungsi untuk menampilkan ringkasan laporan (Summary & KPI)
     function renderReportsSummary() {
@@ -2343,34 +2546,54 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!groupedReports[report.bidang]) {
                 groupedReports[report.bidang] = [];
             }
-            groupedReports[report.bidang].push(report);
+            if(report.status === 'Terkirim'){
+                groupedReports[report.bidang].push(report);
+            }
         });
 
         let summaryHtml = '';
         if (Object.keys(groupedReports).length > 0) {
             for (const bidang in groupedReports) {
-                summaryHtml += `
+                if(groupedReports[bidang].length > 0) {
+                    summaryHtml += `
                     <div class="report-group-summary">
-                        <h4><i class="fas fa-folder"></i> ${bidang}</h4>
+                        <h4><i class="fas fa-folder"></i> ${sanitizeInput(bidang)}</h4>
                         <ul class="report-list-items">
-                            ${groupedReports[bidang].map(report => `
+                            ${groupedReports[bidang].map((report, index) => {
+                                let komentarSection = '';
+                                if (report.komentar && report.komentar.length > 0) {
+                                    komentarSection = `
+                                        <div class="komentar-ringkasan">
+                                            <p><strong>Komentar terakhir:</strong></p>
+                                            <div class="komentar-item-ringkasan">
+                                                <p>"${sanitizeInput(report.komentar[report.komentar.length - 1].teks)}"</p>
+                                                <span class="komentar-meta">Dari: ${sanitizeInput(report.komentar[report.komentar.length - 1].pengirim)}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                                }
+                                return `
                                 <li>
                                     <div class="report-info-container">
-                                        <p class="report-title">${report.judul} (${report.periode})</p>
-                                        <p class="report-description">${report.deskripsi}</p>
+                                        <p class="report-title">${sanitizeInput(report.judul)} (${sanitizeInput(report.periode)})</p>
+                                        <p class="report-description">${sanitizeInput(report.deskripsi)}</p>
                                         <span class="report-meta">
-                                            Diunggah oleh: <strong>${report.uploader}</strong> pada ${new Date(report.timestamp).toLocaleString('id-ID')}
+                                            Diunggah oleh: <strong>${sanitizeInput(report.uploader)}</strong> pada ${sanitizeInput(new Date(report.timestamp).toLocaleString('id-ID'))}
                                         </span>
                                     </div>
                                     <div class="report-actions">
-                                        <a href="dokumen/${report.namaFile}" target="_blank" class="btn-sm"><i class="fas fa-file-download"></i> Unduh</a>
-                                        <button class="btn-sm btn-secondary" data-action="lihat-laporan" data-file="${report.namaFile}"><i class="fas fa-eye"></i> Lihat</button>
+                                        <a href="dokumen/${sanitizeInput(report.namaFile)}" target="_blank" class="btn-sm"><i class="fas fa-file-download"></i> Unduh</a>
+                                        <button class="btn-sm btn-secondary" data-action="lihat-laporan" data-file="${sanitizeInput(report.namaFile)}"><i class="fas fa-eye"></i> Lihat</button>
+                                        <button class="btn-sm btn-primary" data-action="tambah-komentar" data-index="${monthlyReports.findIndex(r => r.judul === report.judul)}"><i class="fas fa-comment"></i> Komentar</button>
+                                        <button class="btn-sm btn-delete" data-action="hapus-laporan-summary" data-index="${monthlyReports.findIndex(r => r.judul === report.judul)}"><i class="fas fa-trash"></i> Hapus</button>
                                     </div>
+                                    ${komentarSection}
                                 </li>
-                            `).join('')}
+                            `;}).join('')}
                         </ul>
                     </div>
-                `;
+                    `;
+                }
             }
         } else {
             summaryHtml = `<p style="text-align:center; color:#64748b; margin-top:20px;">Belum ada laporan yang diunggah.</p>`;
@@ -2378,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         displayArea.innerHTML = `
             <div class="report-summary-container">
-                <h3>Monitoring Status Laporan Bulanan</h3>
+                <h3>Monitoring Status</h3>
                 <p class="summary-description">Halaman ini menampilkan laporan yang sudah dikirim, dikelompokkan berdasarkan bidang.</p>
                 <div id="summary-reports-display">
                     ${summaryHtml}
@@ -2386,122 +2609,221 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
         `;
     }
+    
+    // Fungsi baru untuk menangani tampilan konten tab
+    function renderReportContent(reportType) {
+        const displayArea = document.getElementById('report-content-display');
+        displayArea.innerHTML = ''; // Hapus konten sebelumnya
 
-    // Fungsi utama untuk mengatur semua event listener di halaman Report Management
+        // --- PERBAIKAN: Hapus tombol pesan yang diduplikat ---
+        const submenuBar = document.querySelector('.report-management-container .submenu-bar');
+        const existingMessageBtn = submenuBar.querySelector('#message-btn');
+        if (existingMessageBtn) {
+            existingMessageBtn.remove();
+        }
+        // --- AKHIR PERBAIKAN ---
+
+        if (reportType === 'monthly') {
+            displayArea.innerHTML = `
+                <div id="monthly-report-content">
+                    <div class="monthly-report-container">
+                        <div class="action-bar-top">
+                            <button id="upload-report-btn" class="btn-primary">
+                                <i class="fas fa-upload"></i> Upload Report
+                            </button>
+                        </div>
+                        <div id="monthly-report-form" class="report-form-section" style="display: none;">
+                            <h3>Submit General report</h3>
+                            <form id="report-upload-form">
+                                <div class="form-group">
+                                    <label for="report-bidang">Bidang</label>
+                                    <select id="report-bidang" required>
+                                        <option value="">Pilih Bidang</option>
+                                        <option value="RENDAL OP&HAR">RENDAL OP&HAR</option>
+                                        <option value="WAREHOUSE & INVENTORY">WAREHOUSE & INVENTORY</option>
+                                        <option value="PEMELIHARAAN">PEMELIHARAAN</option>
+                                        <option value="KIMIA LINGKUNGAN">KIMIA LINGKUNGAN</option>
+                                        <option value="K3">K3</option>
+                                        <option value="SDM">SDM</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-periode-bulan">Periode</label>
+                                    <div style="display: flex; gap: 10px;">
+                                        <select id="report-periode-bulan" required></select>
+                                        <select id="report-periode-tahun" required></select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-judul">Judul Laporan</label>
+                                    <input type="text" id="report-judul" placeholder="Contoh: Laporan Kinerja Operasi Januari 2025" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-file">Upload File Laporan (PDF, Excel, Word)</label>
+                                    <input type="file" id="report-file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="report-lembar-pengesahan">Upload Lembar Pengesahan</label>
+                                    <input type="file" id="report-lembar-pengesahan" accept=".pdf,.jpg,.jpeg,.png">
+                                </div>
+                                <button type="submit" class="btn-success"><i class="fas fa-save"></i> Simpan Laporan</button>
+                                <button type="button" id="cancel-upload-btn" class="btn-delete">Batal</button>
+                            </form>
+                        </div>
+                        <div id="monthly-report-list" class="report-list-section">
+                            <div class="action-bar-top">
+                                <button id="show-reports-btn" class="btn-primary-outline"><i class="fas fa-file-alt"></i> Show report </button>
+                            </div>
+                            <div id="reports-container" style="display:none;">
+                                <p style="text-align:center; color:#64748b;">Belum ada laporan yang diunggah.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            setupMonthlyReportListeners();
+            renderMonthlyReportList();
+        } else if (reportType === 'summary') {
+            renderReportsSummary();
+        }
+    }
+
+    // Fungsi untuk mengatur event listener di dalam tab Monthly Report
+    function setupMonthlyReportListeners() {
+        document.getElementById('upload-report-btn')?.addEventListener('click', () => {
+            document.getElementById('monthly-report-form').style.display = 'block';
+            document.getElementById('upload-report-btn').style.display = 'none';
+        });
+        document.getElementById('cancel-upload-btn')?.addEventListener('click', () => {
+            document.getElementById('monthly-report-form').style.display = 'none';
+            document.getElementById('upload-report-btn').style.display = 'inline-flex';
+        });
+        document.getElementById('report-upload-form')?.addEventListener('submit', handleReportUpload);
+        
+        // Isi dropdown bulan dan tahun
+        const newMonthSelect = document.getElementById('report-periode-bulan');
+        const newYearSelect = document.getElementById('report-periode-tahun');
+        const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        newMonthSelect.innerHTML = months.map((month, index) => `<option value="${index + 1}">${month}</option>`).join('');
+        const currentYear = new Date().getFullYear();
+        const startYear = 2020;
+        const endYear = currentYear + 5;
+        const years = Array.from({ length: endYear - startYear + 1 }, (_, i) => startYear + i);
+        newYearSelect.innerHTML = years.map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`).join('');
+        
+        const form = document.getElementById('report-upload-form');
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) saveBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Laporan';
+        document.getElementById('report-file').required = true;
+
+        const showReportsBtn = document.getElementById('show-reports-btn');
+        const reportsContainer = document.getElementById('reports-container');
+
+        if (showReportsBtn && reportsContainer) {
+            showReportsBtn.addEventListener('click', () => {
+                if (reportsContainer.style.display === 'none') {
+                    reportsContainer.style.display = 'block';
+                    showReportsBtn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide Report Sets';
+                } else {
+                    reportsContainer.style.display = 'none';
+                    showReportsBtn.innerHTML = '<i class="fas fa-file-alt"></i> Show report';
+                }
+            });
+        }
+    }
+
+    // Fungsi baru untuk menangani submit komentar
+    function handleKomentarSubmit(e) {
+        e.preventDefault();
+        const index = document.getElementById('komentar-report-index').value;
+        const komentarText = document.getElementById('komentar-text').value;
+        const report = monthlyReports[index];
+        
+        if (report) {
+            if (!report.komentar) {
+                report.komentar = [];
+            }
+            report.komentar.push({
+                teks: komentarText,
+                timestamp: new Date().toISOString(),
+                pengirim: sessionStorage.getItem('namaAkun') || 'Admin'
+            });
+            saveMonthlyReports();
+            showToast('Komentar berhasil dikirim!', true);
+            closeModal(document.getElementById('komentarModal'));
+            document.getElementById('komentar-form').reset();
+            
+            // Perbarui tampilan summary setelah komentar ditambahkan
+            const currentTab = document.querySelector('.report-management-container .submenu-btn.active');
+            if (currentTab && currentTab.dataset.reportType === 'summary') {
+                 renderReportsSummary();
+            }
+        }
+    }
+    
+    // Perbarui fungsi setupReportManagementListeners()
     function setupReportManagementListeners() {
         const submenuBtns = document.querySelectorAll('.report-management-container .submenu-btn');
-        const displayArea = document.getElementById('report-content-display');
         
-        // Add main tab listeners
+        renderReportContent('monthly');  
+        
         submenuBtns.forEach(btn => {
             btn.addEventListener('click', function() {
                 submenuBtns.forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
-                
                 const reportType = this.dataset.reportType;
-                
-                // Load HTML content based on tab
-                if (reportType === 'monthly') {
-                    displayArea.innerHTML = `
-                        <div id="monthly-report-content">
-                            <div class="monthly-report-container">
-                                <div class="action-bar-top">
-                                    <button id="upload-report-btn" class="btn-primary">
-                                        <i class="fas fa-upload"></i> Upload Report
-                                    </button>
-                                </div>
-                                <div id="monthly-report-form" class="report-form-section" style="display: none;">
-                                    <h3>Formulir Upload Laporan Bulanan</h3>
-                                    <form id="report-upload-form">
-                                        <div class="form-group">
-                                            <label for="report-bidang">Bidang</label>
-                                            <select id="report-bidang" required>
-                                                <option value="">Pilih Bidang</option>
-                                                <option value="RENDAL OP&HAR">RENDAL OP&HAR</option>
-                                                <option value="WAREHOUSE & INVENTORY">WAREHOUSE & INVENTORY</option>
-                                                <option value="PEMELIHARAAN">PEMELIHARAAN</option>
-                                                <option value="KIMIA LINGKUNGAN">KIMIA LINGKUNGAN</option>
-                                                <option value="K3">K3</option>
-                                                <option value="SDM">SDM</option>
-                                                <option value="Other">Other</option>
-                                            </select>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-periode-bulan">Periode</label>
-                                            <div style="display: flex; gap: 10px;">
-                                                <select id="report-periode-bulan" required></select>
-                                                <select id="report-periode-tahun" required></select>
-                                            </div>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-judul">Judul Laporan</label>
-                                            <input type="text" id="report-judul" placeholder="Contoh: Laporan Kinerja Operasi Januari 2025" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-file">Upload File Laporan (PDF, Excel, Word)</label>
-                                            <input type="file" id="report-file" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="report-lembar-pengesahan">Upload Lembar Pengesahan</label>
-                                            <input type="file" id="report-lembar-pengesahan" accept=".pdf,.jpg,.jpeg,.png">
-                                        </div>
-                                        <button type="submit" class="btn-success"><i class="fas fa-save"></i> Simpan Laporan</button>
-                                        <button type="button" id="cancel-upload-btn" class="btn-delete">Batal</button>
-                                    </form>
-                                </div>
-                                <div id="monthly-report-list" class="report-list-section">
-                                    <h3>Daftar Laporan Bulanan</h3>
-                                    <p style="text-align:center; color:#64748b;">Belum ada laporan yang diunggah.</p>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    // Re-attach event listeners and populate selectors for monthly report tab
-                    document.getElementById('upload-report-btn')?.addEventListener('click', () => {
-                        document.getElementById('monthly-report-form').style.display = 'block';
-                        document.getElementById('upload-report-btn').style.display = 'none';
-                    });
-                    document.getElementById('cancel-upload-btn')?.addEventListener('click', () => {
-                        document.getElementById('monthly-report-form').style.display = 'none';
-                        document.getElementById('upload-report-btn').style.display = 'inline-flex';
-                    });
-                    document.getElementById('report-upload-form')?.addEventListener('submit', handleReportUpload);
-                    
-                    const newMonthSelect = document.getElementById('report-periode-bulan');
-                    const newYearSelect = document.getElementById('report-periode-tahun');
-                    const months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-                    months.forEach((month, index) => { newMonthSelect.options[index] = new Option(month, index + 1); });
-                    const currentYear = new Date().getFullYear();
-                    for (let i = 0; i < 5; i++) {
-                        const year = currentYear - i;
-                        newYearSelect.options[newYearSelect.options.length] = new Option(year, year);
-                    }
-                    renderMonthlyReportList();
-
-                } else if (reportType === 'daily') {
-                    displayArea.innerHTML = `
-                        <div id="daily-report-content">
-                            <h3>Laporan Harian</h3>
-                            <p>Konten untuk laporan harian.</p>
-                        </div>
-                    `;
-                } else if (reportType === 'summary') {
-                    // Panggil fungsi render Reports Summary yang baru
-                    renderReportsSummary();
-                }
+                renderReportContent(reportType);
             });
         });
-        
-        // Delete listener for the monthly report list
+
+        const displayArea = document.getElementById('report-content-display');
         displayArea.addEventListener('click', (e) => {
-            const deleteBtn = e.target.closest('button[data-report-type="monthly-list"]');
+            const deleteBtn = e.target.closest('button[data-action="hapus-laporan"]');
+            const editBtn = e.target.closest('button[data-action="edit-report"]');
+            const unduhBtn = e.target.closest('a[data-action="unduh-laporan"]');
+            const kirimBtn = e.target.closest('button[data-action="kirim-laporan"]');
+            const tambahKomentarBtn = e.target.closest('button[data-action="tambah-komentar"]');
+
             if (deleteBtn) {
                 const index = deleteBtn.dataset.index;
                 if (confirm('Yakin ingin menghapus laporan ini?')) {
                     monthlyReports.splice(index, 1);
                     saveMonthlyReports();
-                    renderMonthlyReportList();
+                    // Di sini kita panggil ulang fungsi yang sesuai dengan tab yang sedang aktif
+                    if (document.querySelector('.submenu-btn[data-report-type="monthly"]').classList.contains('active')) {
+                        renderMonthlyReportList();
+                    } else if (document.querySelector('.submenu-btn[data-report-type="summary"]').classList.contains('active')) {
+                        renderReportsSummary();
+                    }
                     showToast("Laporan berhasil dihapus.");
+                }
+            } else if (editBtn) {
+                const reportIndex = editBtn.dataset.index;
+                openEditReportForm(parseInt(reportIndex));
+            } else if (unduhBtn) {
+                const indexToUnduh = unduhBtn.dataset.index;
+                const reportToUnduh = monthlyReports[indexToUnduh];
+                if (reportToUnduh) {
+                    window.open(`dokumen/${reportToUnduh.namaFile}`, '_blank');
+                }
+            } else if (kirimBtn) {
+                const indexToKirim = kirimBtn.dataset.index;
+                const reportToKirim = monthlyReports[indexToKirim];
+
+                if (reportToKirim && confirm(`Yakin ingin mengirim laporan "${reportToKirim.judul}"?`)) {
+                    reportToKirim.status = 'Terkirim';
+                    saveMonthlyReports();
+                    showToast(`Laporan "${reportToKirim.judul}" berhasil dikirim!`, true);
+                    renderMonthlyReportList();
+                }
+            } else if (tambahKomentarBtn) {
+                const index = tambahKomentarBtn.dataset.index;
+                const report = monthlyReports[index];
+                if (report) {
+                    document.getElementById('komentar-report-index').value = index;
+                    document.getElementById('report-title-komentar').textContent = report.judul;
+                    openModal(document.getElementById('komentarModal'));
                 }
             }
         });
