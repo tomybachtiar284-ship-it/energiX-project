@@ -1,7 +1,7 @@
 /* Reset dan Pengaturan Dasar */
 * {
     margin: 0;
-    padding:0;
+    padding: 0;
     box-sizing: border-box;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
@@ -12,10 +12,24 @@ body {
     line-height: 1.5;
 }
 
+:root {
+    --primary-color: #0d2847;
+    --primary-rgb: 13, 40, 71;
+    --secondary-color: #64748b;
+    --success-color: #16a34a;
+    --delete-color: #dc2626;
+    --card-bg: #ffffff;
+    --border-color: #e2e8f0;
+    --text-color: #334155;
+    --secondary-text-color: #64748b;
+    --input-bg: #f8fafc;
+    --input-border-color: #cbd5e1;
+}
+
 .container {
     display: flex;
     min-height: 100vh;
-    background-color: #ffffff; /* Latar belakang kontainer utama putih bersih */
+    background-color: var(--card-bg); /* Latar belakang kontainer utama putih bersih */
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1); /* Tambahkan bayangan lembut */
     border-radius: 12px;
 }
@@ -103,6 +117,17 @@ body {
     border-left: 3px solid #16a34a;
 }
 
+.profile-link {
+    text-decoration: none;
+    display: block;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.profile-link:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
 .profile-container {
     display: flex;
     flex-direction: column;
@@ -117,7 +142,7 @@ body {
     width: 85%;
     margin: 15px auto;
     display: block;
-    background: #dc2626;
+    background: var(--delete-color);
     color: white;
     padding: 10px 18px;
     border: none;
@@ -169,7 +194,7 @@ body {
 }
 
 .content-header h2 {
-    color: #0d2847;
+    color: var(--primary-color);
     font-size: 24px;
     font-weight: 600;
     margin: 0;
@@ -234,29 +259,29 @@ body {
 }
 
 .btn-primary {
-    background-color: #0d2847;
+    background-color: var(--primary-color);
     color: white;
 }
 
 .btn-secondary {
-    background-color: #64748b;
+    background-color: var(--secondary-color);
     color: white;
 }
 
 .btn-success {
-    background-color: #16a34a;
+    background-color: var(--success-color);
     color: white;
 }
 
 .btn-delete {
-    background: #dc2626;
+    background: var(--delete-color);
     color: white;
 }
 
 .btn-danger-outline {
     background: none;
-    border: 1px solid #dc2626;
-    color: #dc2626;
+    border: 1px solid var(--delete-color);
+    color: var(--delete-color);
     padding: 8px 16px;
     border-radius: 6px;
 }
@@ -276,11 +301,11 @@ body {
 
 .employee-table-container {
     overflow: auto;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
     margin-top: 15px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .employee-table {
@@ -298,7 +323,7 @@ body {
 .employee-table th, .employee-table td {
     padding: 12px 15px;
     text-align: left;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
     font-size: 13px;
 }
 
@@ -309,7 +334,7 @@ body {
 }
 
 .employee-table td {
-    color: #334155;
+    color: var(--text-color);
     font-weight: 500;
 }
 
@@ -337,7 +362,7 @@ body {
 }
 
 .btn-edit { background: #f59e0b; }
-.btn-delete-action { background: #dc2626; }
+.btn-delete-action { background: var(--delete-color); }
 .btn-barcode { background: #8b5cf6; }
 
 .regu-group {
@@ -365,9 +390,9 @@ body {
     padding: 20px;
     font-size: 18px;
     font-weight: 600;
-    border: 2px solid #0d2847;
-    background-color: #ffffff;
-    color: #0d2847;
+    border: 2px solid var(--primary-color);
+    background-color: var(--card-bg);
+    color: var(--primary-color);
     border-radius: 8px;
     cursor: pointer;
     display: flex;
@@ -379,7 +404,7 @@ body {
 }
 
 .equipment-btn:hover, .equipment-btn.active {
-    background-color: #0d2847;
+    background-color: var(--primary-color);
     color: #ffffff;
     transform: translateY(-3px);
     box-shadow: 0 5px 10px rgba(0,0,0,0.1);
@@ -390,7 +415,7 @@ body {
     background-color: #f8fafc;
     border-radius: 8px;
     min-height: 30vh;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .maintenance-options {
@@ -409,7 +434,7 @@ body {
     font-size: 14px;
     font-weight: 600;
     border: 1px solid #94a3b8;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     color: #475569;
     border-radius: 6px;
     cursor: pointer;
@@ -426,6 +451,7 @@ body {
     border-color: #1a3b5d;
 }
 
+/* --- Modals --- */
 .modal {
     display: none;
     position: fixed;
@@ -463,11 +489,12 @@ body {
     padding-bottom: 10px;
 }
 
-.form-group {
+/* Perbaikan form input */
+.form-group, .form-field {
     margin-bottom: 15px;
 }
 
-.form-group label {
+.form-group label, .form-field label {
     display: block;
     margin-bottom: 5px;
     font-weight: 600;
@@ -475,21 +502,49 @@ body {
     font-size: 13px;
 }
 
-/* Perbaikan form input */
-.input-group input, .input-group select, .form-group input, .form-group select, .form-group textarea {
+.input-group input, 
+.input-group select, 
+.form-group input, 
+.form-group select, 
+.form-group textarea,
+.form-field input,
+.form-field select {
     width: 100%;
     padding: 10px 12px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
     font-size: 1em;
     background-color: #f8fafc;
+    color: var(--text-color);
     transition: border-color 0.3s ease;
 }
 
-.input-group input:focus, .input-group select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+.input-group input:focus, .input-group select:focus, .form-group input:focus, .form-group select:focus, .form-group textarea:focus, .form-field input:focus, .form-field select:focus {
     border-color: #3b82f6;
     outline: none;
     box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Gaya khusus untuk form di modal */
+#employeeFormModal .modal-content.form-modal,
+#itemFormModal .modal-content.form-modal {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 20px;
+}
+
+#employeeFormModal h3,
+#itemFormModal h3 {
+    color: var(--text-color);
+    border-bottom: 1px solid var(--border-color);
+}
+
+#employeeFormModal .form-group label,
+#itemFormModal .form-group label,
+#employeeFormModal .form-field label,
+#itemFormModal .form-field label {
+    color: var(--secondary-text-color);
 }
 
 #form-photo-preview {
@@ -502,7 +557,8 @@ body {
     margin-top: 8px;
 }
 
-#save-button {
+/* Tombol Submit */
+#save-button, #save-item-button {
     width: 100%;
     padding: 10px;
     background: #22c55e;
@@ -760,7 +816,7 @@ body {
 
 .schedule-table-container {
     overflow: auto;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     padding: 8px;
     border-radius: 8px;
     margin-top: 10px;
@@ -770,7 +826,7 @@ body {
 .schedule-table {
     width: 100%;
     border-collapse: collapse;
-    color: #333;
+    color: var(--text-color);
 }
 
 .schedule-table th, .schedule-table td {
@@ -871,7 +927,7 @@ body {
 }
 
 .dashboard-header h2 {
-    color: #0d2847;
+    color: var(--primary-color);
     font-size: 24px;
     margin: 0;
 }
@@ -885,7 +941,7 @@ body {
     border-radius: 8px;
     padding: 15px;
     margin: 15px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 
@@ -901,7 +957,7 @@ body {
 }
 
 .summary-content h3 {
-    color: #0d2847;
+    color: var(--primary-color);
     margin-bottom: 15px;
     font-size: 20px;
 }
@@ -909,7 +965,7 @@ body {
 .summary-content p {
     font-size: 16px;
     margin: 8px 0;
-    color: #334155;
+    color: var(--text-color);
 }
 
 .summary-content strong {
@@ -928,7 +984,7 @@ body {
     border: none;
     border-radius: 6px;
     background: #e2e8f0;
-    color: #334155;
+    color: var(--text-color);
     font-size: 13px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -941,29 +997,6 @@ body {
     color: white;
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-#optionsModal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background: rgba(0, 0, 0, 0.7);
-    padding: 1vh 1vw;
-    backdrop-filter: blur(3px);
-}
-
-#optionsModal .modal-content {
-    max-width: 500px;
-    margin: auto;
-    background: white;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    color: #334155;
 }
 
 .hr-dashboard-container {
@@ -982,7 +1015,7 @@ body {
 
 .kpi-card {
     background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-left: 5px solid #3b82f6; /* Tambahkan aksen warna */
     border-radius: 8px;
     padding: 20px;
@@ -1008,18 +1041,9 @@ body {
     color: #ffffff;
 }
 
-.kpi-card .icon.total-emp {
-    background-color: #3B82F6;
-}
-
-.kpi-card .icon.active-today {
-    background-color: #10B981;
-}
-
-.kpi-card .icon.safety-score {
-    background-color: #F59E0B;
-}
-
+.kpi-card .icon.total-emp { background-color: #3B82F6; }
+.kpi-card .icon.active-today { background-color: #10B981; }
+.kpi-card .icon.safety-score { background-color: #F59E0B; }
 .kpi-card .info .number {
     font-size: 24px;
     font-weight: 700;
@@ -1031,10 +1055,7 @@ body {
     color: #64748B;
 }
 
-.kpi-card .icon.active-shift {
-    background-color: #6366F1;
-}
-
+.kpi-card .icon.active-shift { background-color: #6366F1; }
 .chart-wrapper {
     margin-top: 15px;
     padding-top: 15px;
@@ -1061,7 +1082,7 @@ body {
 }
 
 .activity-feed, .video-container {
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border-radius: 12px;
     padding: 15px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
@@ -1090,13 +1111,10 @@ body {
     border-bottom: 1px solid #eef2f7;
 }
 
-.activity-feed li:last-child {
-    border-bottom: none;
-}
-
+.activity-feed li:last-child { border-bottom: none; }
 .activity-feed .detail .name {
     font-weight: 600;
-    color: #334155;
+    color: var(--text-color);
     font-size: 13px;
 }
 
@@ -1120,6 +1138,11 @@ body {
 .status.keluar {
     background-color: #fee2e2;
     color: #dc2626;
+}
+
+.log-keterangan {
+    font-weight: bold;
+    color: #f59e0b;
 }
 
 .video-wrapper {
@@ -1230,21 +1253,10 @@ body {
     flex: 0 0 300px;
 }
 
-.k3-card.yellow {
-    background-color: #f59e0b;
-}
-
-.k3-card.red {
-    background-color: #ef4444;
-}
-
-.k3-card.blue {
-    background-color: #3b82f6;
-}
-
-.k3-card.orange {
-    background-color: #f97316;
-}
+.k3-card.yellow { background-color: #f59e0b; }
+.k3-card.red { background-color: #ef4444; }
+.k3-card.blue { background-color: #3b82f6; }
+.k3-card.orange { background-color: #f97316; }
 
 .marquee-container {
     width: 100%;
@@ -1268,97 +1280,33 @@ body {
 }
 
 @keyframes scroll-left {
-    0% {
-        transform: translateX(0);
-    }
-    100% {
-        transform: translateX(-100%);
-    }
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
 }
 
-.profile-link {
-    text-decoration: none;
-    display: block;
-    border-radius: 8px;
-    transition: background-color 0.2s ease;
-}
+.hidden { display: none !important; }
 
-.profile-link:hover {
-    background-color: rgba(255, 255, 255, 0.05);
-}
-
-.profile-picture-section {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 20px;
-}
-
-#profile-pic-preview {
-    width: 80px;
-    height: 80px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid #e2e8f0;
-}
-
-.picture-buttons {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-delete-outline {
-    background: none;
-    border: 1px solid #dc2626;
-    color: #dc2626;
-    padding: 6px 12px;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 12px;
-}
-
-.form-actions {
-    margin-top: 20px;
-    text-align: right;
-}
-
-#save-profile-btn {
-    background-color: #0d2847;
-    color: white;
-    padding: 10px 20px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 14px;
-}
-
-.hidden {
-    display: none !important;
-}
-
-/* ===== STYLE KALKULATOR CO-FIRING ===== */
+/* ===== KALKULATOR CO-FIRING ===== */
 .kalkulator-container {
     max-width: 800px;
     margin: 0 auto;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     padding: 25px;
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .kalkulator-container h1 {
     text-align: center;
-    color: #0d2847;
+    color: var(--primary-color);
     margin-bottom: 8px;
     font-size: 24px;
 }
 
 .kalkulator-container p.deskripsi {
     text-align: center;
-    color: #64748b;
+    color: var(--secondary-text-color);
     margin-bottom: 20px;
     font-size: 14px;
 }
@@ -1399,7 +1347,7 @@ body {
     padding: 20px;
     background-color: #f8fafc;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .hasil-container h2 {
@@ -1417,20 +1365,17 @@ body {
     font-size: 14px;
 }
 
-.hasil-item:last-child {
-    border-bottom: none;
-}
-
+.hasil-item:last-child { border-bottom: none; }
 .hasil-item p {
     margin: 0;
     font-weight: 600;
-    color: #334155;
+    color: var(--text-color);
 }
 
 .hasil-item span {
     font-size: 1.2rem;
     font-weight: 700;
-    color: #0d2847;
+    color: var(--primary-color);
 }
 
 .hasil-item.highlight {
@@ -1440,14 +1385,8 @@ body {
     border-radius: 6px;
 }
 
-.hasil-item.highlight p {
-    color: #065f46;
-}
-
-.hasil-item.highlight span {
-    color: #10b981;
-}
-
+.hasil-item.highlight p { color: #065f46; }
+.hasil-item.highlight span { color: #10b981; }
 .parameter-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1467,7 +1406,7 @@ body {
     background-color: #f8fafc;
     padding: 10px;
     border-radius: 8px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .blok-beban-item .input-group {
@@ -1510,24 +1449,24 @@ body {
 
 .rincian-body {
     padding: 10px;
-    background-color: #ffffff;
-    color: #334155;
+    background-color: var(--card-bg);
+    color: var(--text-color);
     max-height: 70vh;
     overflow-y: auto;
 }
 
 .rincian-section {
     background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 15px;
 }
 
 .rincian-section h4 {
-    color: #0d2847;
+    color: var(--primary-color);
     margin-bottom: 10px;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid var(--border-color);
     padding-bottom: 8px;
     font-size: 16px;
 }
@@ -1548,10 +1487,7 @@ body {
     gap: 8px;
 }
 
-.calc-step:last-child {
-    border-bottom: none;
-}
-
+.calc-step:last-child { border-bottom: none; }
 .calc-step p {
     margin: 0;
     font-size: 12px;
@@ -1565,7 +1501,7 @@ body {
 }
 
 .calc-result {
-    color: #16a34a;
+    color: var(--success-color);
     background-color: #e6f7f0;
     padding: 4px 8px;
     border-radius: 4px;
@@ -1574,7 +1510,7 @@ body {
 }
 
 .rincian-section.final-results .calc-result {
-    color: #0d2847;
+    color: var(--primary-color);
     background-color: #e2e8f0;
     font-size: 14px;
 }
@@ -1615,7 +1551,7 @@ body {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
-    color: #334155;
+    color: var(--text-color);
 }
 
 .unit-option input[type="radio"] {
@@ -1627,7 +1563,7 @@ body {
 .submenu-bar {
     display: flex;
     gap: 8px;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid var(--border-color);
     margin-bottom: 20px;
 }
 
@@ -1646,31 +1582,21 @@ body {
     gap: 6px;
 }
 
-.submenu-btn:hover {
-    color: #e92b0a;
-}
-
+.submenu-btn:hover { color: var(--primary-color); }
 .submenu-btn.active {
-    color: #0d2847;
-    border-bottom-color: #0d2847;
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
-.re-content-section {
-    animation: fadeIn 0.5s;
-}
-
+.re-content-section { animation: fadeIn 0.5s; }
 @keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 
 .notepad-container {
     background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 15px;
     margin-top: 15px;
@@ -1678,7 +1604,7 @@ body {
 }
 
 .notepad-container h4 {
-    color: #0d2847;
+    color: var(--primary-color);
     margin-bottom: 10px;
     font-size: 16px;
     font-weight: 600;
@@ -1691,7 +1617,7 @@ body {
     width: 100%;
     min-height: 100px;
     padding: 10px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--input-border-color);
     border-radius: 6px;
     font-size: 14px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -1742,45 +1668,26 @@ body {
     gap: 15px;
 }
 
-.blinking-info-container .fas {
-    font-size: 1.8em;
-}
-
+.blinking-info-container .fas { font-size: 1.8em; }
 .blinking-text {
     font-size: 1.2em;
     font-weight: bold;
     animation: blinker 1s linear infinite;
 }
 
-@keyframes blinker {
-    50% {
-        opacity: 0;
-    }
-}
-
+@keyframes blinker { 50% { opacity: 0; } }
 @keyframes spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }
 
-.icon-spin {
-    animation: spin 1s linear infinite;
-}
-
-.btn-secondary {
-    transition: all 0.2s ease;
-}
-
+.icon-spin { animation: spin 1s linear infinite; }
+.btn-secondary { transition: all 0.2s ease; }
 .btn-secondary:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
 
-/* ===== TOOLTIP BARU UNTUK KALKULATOR ===== */
 .tooltip-container {
     position: relative;
     display: inline-block;
@@ -1789,7 +1696,7 @@ body {
 .tooltip-container .tooltip-text {
     visibility: hidden;
     width: 250px;
-    background-color: #0d2847;
+    background-color: var(--primary-color);
     color: #fff;
     text-align: center;
     border-radius: 6px;
@@ -1812,7 +1719,7 @@ body {
     margin-left: -5px;
     border-width: 5px;
     border-style: solid;
-    border-color: #0d2847 transparent transparent transparent;
+    border-color: var(--primary-color) transparent transparent transparent;
 }
 
 .tooltip-container:hover .tooltip-text {
@@ -1820,16 +1727,8 @@ body {
     opacity: 1;
 }
 
-.fa-info-circle {
-    color: #3b82f6;
-    cursor: help;
-}
-
-/* Penyesuaian jarak pada menu sidebar */
-.sidebar .menu ul li a {
-    margin-bottom: 4px;
-}
-
+.fa-info-circle { color: #3b82f6; cursor: help; }
+.sidebar .menu ul li a { margin-bottom: 4px; }
 .profile-container {
     padding: 15px 10px;
     margin-top: 10px;
@@ -1840,35 +1739,24 @@ body {
     padding-bottom: 10px;
 }
 
-/* Jarak antar form-section di kalkulator */
 .kalkulator-container .form-section {
     margin-bottom: 1.2em;
     padding-top: 0.8em;
 }
 
-/* Jarak antar item di hasil kalkulasi */
-.hasil-item {
-    padding: 8px 0;
-}
-
-/* Style untuk menu submenu di Renewable Energy */
+.hasil-item { padding: 8px 0; }
 .submenu-btn {
     padding: 10px 12px;
     font-size: 13px;
 }
 
-/* Style untuk modal form secara umum */
-.modal-content.form-modal {
-    margin: 5vh auto;
-}
-
-/* Styling untuk tombol di Catatan & Log Perubahan */
+.modal-content.form-modal { margin: 5vh auto; }
 .catatan-item {
     position: relative;
     padding-right: 120px;
     margin-bottom: 15px;
     padding: 10px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     background-color: #f9fafc;
 }
@@ -1876,7 +1764,7 @@ body {
 .catatan-teks {
     font-size: 14px;
     margin-bottom: 5px;
-    color: #334155;
+    color: var(--text-color);
 }
 
 .catatan-tanggal {
@@ -1907,12 +1795,11 @@ body {
 }
 
 .btn-delete-note {
-    background-color: #dc2626;
+    background-color: var(--delete-color);
     color: white;
     border: none;
 }
 
-/* Gaya untuk sub-menu Master Data */
 .action-bar-sub {
     display: flex;
     gap: 10px;
@@ -1925,10 +1812,10 @@ body {
 
 .table-container {
     overflow-x: auto;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border-radius: 8px;
     box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .data-table {
@@ -1939,7 +1826,7 @@ body {
 .data-table th, .data-table td {
     padding: 12px;
     text-align: left;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border-color);
     font-size: 14px;
 }
 
@@ -1950,10 +1837,7 @@ body {
     font-weight: 600;
 }
 
-.data-table tr:hover td {
-    background-color: #f8fafc;
-}
-
+.data-table tr:hover td { background-color: #f8fafc; }
 .data-table .actions {
     display: flex;
     gap: 5px;
@@ -1967,13 +1851,8 @@ body {
 }
 
 /* Modal Form untuk Barang */
-#itemFormModal .modal-content {
-    max-width: 500px;
-}
-
-#save-item-button {
-    background-color: #22c55e;
-}
+#itemFormModal .modal-content { max-width: 500px; }
+#save-item-button { background-color: #22c55e; }
 
 /* Perubahan pada Modal Detail Barang */
 #itemDetailModal .modal-content {
@@ -2013,7 +1892,6 @@ body {
     min-width: 150px;
 }
 
-/* Gaya untuk tabel di dalam modal detail */
 #itemDetailModal .data-table {
     width: 100%;
     border-collapse: collapse;
@@ -2034,10 +1912,7 @@ body {
     text-transform: uppercase;
 }
 
-#itemDetailModal .data-table tr:hover td {
-    background-color: rgba(255, 255, 255, 0.03);
-}
-
+#itemDetailModal .data-table tr:hover td { background-color: rgba(255, 255, 255, 0.03); }
 #item-detail-content .log-table-wrapper > p {
     color: #a9c1d9 !important;
     font-style: italic;
@@ -2045,7 +1920,6 @@ body {
     padding: 20px;
 }
 
-/* Gaya untuk tombol close (X) pada modal */
 .modal-content .close-button {
     color: #ffffff;
     opacity: 1;
@@ -2069,23 +1943,21 @@ body {
     gap: 8px;
 }
 
-.input-with-button input {
-    flex: 1;
-}
+.input-with-button input { flex: 1; }
 
 /* Styling for the report management submenu */
 .report-management-container {
     padding: 15px;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.08);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
 }
 
 .report-management-container .submenu-bar {
     display: flex;
     gap: 8px;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid var(--border-color);
     margin-bottom: 20px;
     padding-bottom: 10px;
 }
@@ -2105,19 +1977,16 @@ body {
     gap: 6px;
 }
 
-.report-management-container .submenu-btn:hover {
-    color: #0d2847;
-}
-
+.report-management-container .submenu-btn:hover { color: var(--primary-color); }
 .report-management-container .submenu-btn.active {
-    color: #0d2847;
-    border-bottom-color: #0d2847;
+    color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
 }
 
 .report-content-display {
     min-height: 200px;
     background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 20px;
     animation: fadeIn 0.5s;
@@ -2125,21 +1994,21 @@ body {
 
 .monthly-report-container {
     padding: 20px;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border-radius: 12px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.08);
 }
 
 .report-form-section {
     padding: 20px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     margin-top: 15px;
 }
 
 .report-form-section h3 {
     margin-bottom: 20px;
-    color: #0d2847;
+    color: var(--primary-color);
 }
 
 .report-form-section .form-group label {
@@ -2159,12 +2028,11 @@ body {
 }
 
 .report-list-section h3 {
-    color: #0d2847;
+    color: var(--primary-color);
     margin-bottom: 15px;
 }
 /* --- Penyesuaian Gaya untuk Halaman Summary & KPI --- */
 
-/* Mengatur ulang kontainer utama agar lebih terpusat dan rapi */
 .report-summary-container {
     padding: 20px 30px;
     background-color: #f8fafc;
@@ -2173,7 +2041,6 @@ body {
     border: 1px solid #eef2f6;
 }
 
-/* Mempercantik judul utama dan deskripsi */
 .report-summary-container h3 {
     font-size: 24px;
     color: #1a3b5d;
@@ -2181,6 +2048,7 @@ body {
     border-bottom: none;
     padding-bottom: 0;
 }
+
 .report-summary-container .summary-description {
     font-size: 14px;
     color: #64748b;
@@ -2189,9 +2057,8 @@ body {
     padding-bottom: 15px;
 }
 
-/* Gaya untuk setiap grup laporan (seperti "RENDAL OP&HAR") */
 .report-group-summary {
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border: 1px solid #eef2f6;
     border-radius: 8px;
     padding: 20px;
@@ -2200,7 +2067,7 @@ body {
 }
 
 .report-group-summary h4 {
-    color: #0d2847;
+    color: var(--primary-color);
     font-size: 18px;
     font-weight: 700;
     margin-bottom: 15px;
@@ -2210,11 +2077,8 @@ body {
     align-items: center;
     gap: 10px;
 }
-.report-group-summary h4 .fas {
-    color: #3b82f6;
-}
 
-/* Gaya untuk setiap item laporan di dalam daftar */
+.report-group-summary h4 .fas { color: #3b82f6; }
 .report-list-items {
     list-style: none;
     padding: 0;
@@ -2230,11 +2094,7 @@ body {
     gap: 15px;
 }
 
-.report-list-items li:last-child {
-    border-bottom: none;
-}
-
-/* Kontainer untuk informasi laporan (judul, deskripsi, metadata) */
+.report-list-items li:last-child { border-bottom: none; }
 .report-info-container {
     flex: 1;
     display: flex;
@@ -2244,7 +2104,7 @@ body {
 .report-info-container .report-title {
     font-size: 16px;
     font-weight: 600;
-    color: #334155;
+    color: var(--text-color);
     margin: 0;
 }
 
@@ -2259,11 +2119,8 @@ body {
     color: #94a3b8;
     display: block;
 }
-.report-info-container .report-meta strong {
-    color: #334155;
-}
 
-/* Gaya untuk tombol aksi di sisi kanan */
+.report-info-container .report-meta strong { color: var(--text-color); }
 .report-actions {
     display: flex;
     align-items: center;
@@ -2271,7 +2128,6 @@ body {
     flex-shrink: 0;
 }
 
-/* Menyempurnakan tombol "Unduh" dan "Lihat" */
 .report-actions .btn-sm {
     padding: 8px 12px;
     font-size: 13px;
@@ -2285,18 +2141,20 @@ body {
     background-color: #e2e8f0;
     color: #475569;
 }
-.report-actions .btn-sm.btn-secondary:hover {
-    background-color: #cbd5e1;
+
+.report-actions .btn-sm.btn-secondary:hover { background-color: #cbd5e1; }
+.report-actions .btn-delete {
+    background-color: #ef4444;
+    color: white;
 }
 
-/* Pastikan semua elemen yang ada di HTML terorganisir dengan rapi */
-.report-group-summary p.report-title,
-.report-group-summary p.report-description {
-    margin: 0;
+.report-actions .btn-delete:hover { background-color: #dc2626; }
+.report-actions .btn-primary {
+    background-color: #3b82f6;
+    color: white;
 }
-/* --- Penyesuaian Gaya untuk Daftar Laporan Umum --- */
 
-/* Gaya untuk judul daftar laporan */
+.report-actions .btn-primary:hover { background-color: #2563eb; }
 .report-list-section h3 {
     font-size: 20px;
     color: #1a3b5d;
@@ -2306,12 +2164,11 @@ body {
     padding-bottom: 10px;
 }
 
-/* Mengatur tata letak setiap item laporan */
 .report-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background-color: #ffffff;
+    background-color: var(--card-bg);
     border: 1px solid #eef2f6;
     border-radius: 8px;
     padding: 15px 20px;
@@ -2326,29 +2183,25 @@ body {
     transform: translateY(-2px);
 }
 
-/* Mengatur grup informasi laporan */
 .report-details {
     display: flex;
     flex-direction: column;
     flex-grow: 1;
 }
 
-/* Gaya untuk judul laporan */
 .report-details p.report-title {
     font-size: 16px;
     font-weight: 600;
-    color: #334155;
+    color: var(--text-color);
     margin: 0;
 }
 
-/* Gaya untuk metadata (Periode, Bidang) */
 .report-details p.report-meta {
     font-size: 13px;
     color: #64748b;
     margin: 4px 0 0 0;
 }
 
-/* Gaya untuk tombol aksi */
 .report-actions {
     display: flex;
     align-items: center;
@@ -2371,16 +2224,126 @@ body {
     color: white;
 }
 
-.report-actions .btn-delete:hover {
-    background-color: #dc2626;
-}
-
-/* Menyesuaikan tombol Unduh */
+.report-actions .btn-delete:hover { background-color: #dc2626; }
 .report-actions .btn-primary {
     background-color: #3b82f6;
     color: white;
 }
 
-.report-actions .btn-primary:hover {
-    background-color: #2563eb;
+.report-actions .btn-primary:hover { background-color: #2563eb; }
+
+/* Perbaikan untuk form upload */
+.report-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.report-upload-form .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.report-upload-form .periode-field-group {
+    display: flex;
+    gap: 10px;
+}
+
+.report-upload-form .form-actions {
+    margin-top: 10px;
+}
+/* =========================================== */
+/* FINAL STYLING FORMULIR LAPORAN */
+/* =========================================== */
+
+/* Pastikan container formulir menggunakan Flexbox untuk mengatur jarak */
+#report-upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0px; /* Jarak yang konsisten antar setiap baris formulir */
+}
+
+/* Mengatur setiap baris input */
+.form-field {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* Mengatur jarak antara label dan input */
+.form-field label {
+    margin-bottom: 0px;
+    font-size: 0.9rem;
+    color: var(--secondary-text-color);
+}
+
+/* Mengatur dropdown periode agar sejajar */
+.periode-field-group {
+    display: flex;
+    gap: 0px; /* Jarak antara dropdown bulan dan tahun */
+}
+
+/* Memperbaiki tampilan dan ukuran input */
+.form-field input[type="text"],
+.form-field select,
+.form-field input[type="file"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--input-border-color);
+    border-radius: 8px;
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    font-size: 1rem;
+}
+
+/* Mengatur tampilan tombol aksi */
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* Gaya dasar untuk form section */
+.report-form-section {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.report-form-section h3 {
+    font-size: 1.5rem;
+    color: var(--text-color);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Hapus aturan margin yang berlebihan dari kelas global */
+.form-group, .form-field {
+    margin-bottom: 0;
+}
+/* Styling untuk tombol pesan baru */
+#message-btn {
+    background-color: var(--primary-color);
+    color: white;
+    border: 1px solid var(--primary-color);
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+#message-btn:hover {
+    background-color: #fff;
+    color: var(--primary-color);
 }
